@@ -1,0 +1,1092 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\pagestyle{fancy}\fancyhf{}
+\lhead{Big Data Analytics -- Study Notes}
+\rhead{\thepage}
+\captionsetup{font=small,labelfont=bf}
+
+\newtcolorbox{keybox}[1][Key idea]{colback=blue!4,colframe=blue!50!black,fonttitle=\bfseries,title=#1}
+\newtcolorbox{exambox}[1][Exam tip]{colback=orange!6,colframe=orange!70!black,fonttitle=\bfseries,title=#1}
+\newtcolorbox{defbox}[1][Definition]{colback=green!4,colframe=green!40!black,fonttitle=\bfseries,title=#1}
+
+\newcommand{\fig}[3][0.62]{\begin{figure}[H]\centering\includegraphics[width=#1\linewidth]{img/s#2.jpg}\caption{#3 \emph{(class slide #2)}}\end{figure}}
+\newcommand{\beyond}{\textcolor{red!60!black}{\small\textbf{[Beyond slides]}}}
+
+\lstset{basicstyle=\ttfamily\small,frame=single,backgroundcolor=\color{gray!6},columns=fullflexible,keepspaces=true}
+\tikzset{blk/.style={draw,rounded corners,fill=blue!6,minimum height=0.8cm,align=center,font=\small},arr/.style={-{Stealth},thick}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\Huge\bfseries Big Data Analytics}\\[10pt]
+{\Large Structured Study Notes}\\[20pt]
+{\large Built from the class slides (Merged.pdf, 271 pages)}\\[40pt]
+\begin{tabular}{ll}
+Part A & Foundations: what Big Data is, sources, types, applications, challenges\\
+Part B & Hadoop: MapReduce, HDFS, ecosystem\\
+Part C & Distributed data: CAP, consistency, key-value stores, Cassandra\\
+Part D & Streaming and in-memory: Kafka, Spark, Scala\\
+\end{tabular}
+\vfill
+{\small Figures are taken from the class slides and labelled with the slide number.\\
+Material marked \beyond\ is standard textbook content added to fill gaps.}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\part*{Part A -- Foundations}
+\addcontentsline{toc}{part}{Part A -- Foundations}
+
+\section{What is Big Data?}
+
+\subsection{Definitions}
+\begin{defbox}[Two formal definitions]
+\textbf{Gartner:} Big Data is information assets that are
+\begin{itemize}
+\item it is \textbf{high-volume}, \textbf{high-velocity} and/or \textbf{high-variety} -- too big, too fast or too diverse for ordinary database tools;
+\item it therefore needs \textbf{new, cost-effective forms of processing} such as distributed storage and parallel computation on clusters;
+\item to enable: better \emph{decision making}, \emph{insight discovery}, \emph{process optimisation}.
+\end{itemize}
+\textbf{NIST:} data that \emph{exceeds the capacity} of traditional methods and systems.
+\end{defbox}
+\begin{keybox}
+\begin{itemize}
+\item Big Data is defined by the \textbf{challenges} it creates (storing, processing, analysing in time), not just by how many bytes it occupies.
+\item Test: can ordinary tools (one DB server, one machine) store, process and analyse it in time? If not $\Rightarrow$ Big Data.
+\end{itemize}
+\end{keybox}
+
+\subsection{Characteristics -- more than size}
+\begin{itemize}
+\item \textbf{Complexity} of formats and sources -- data arrives as tables, JSON, text, images and video from many different systems that must be combined.
+\item \textbf{Speed} of ingestion and processing -- data keeps arriving continuously and often has to be analysed within seconds to be useful.
+\item \textbf{Reliability} -- real data contains noise, duplicates, missing values and errors, so its quality must be checked before it is trusted.
+\end{itemize}
+\textbf{Data lifecycle:} Capture $\to$ Store $\to$ Process $\to$ Analyse $\to$ Act. Each stage becomes hard at scale.
+\fig[0.5]{5}{Big Data management cycle}
+
+\subsection{Evolution of data}
+\begin{center}
+\begin{tabular}{lll}\toprule
+Period & Typical data & Systems\\\midrule
+1980s--2000s & Structured, transactional & RDBMS\\
+2000--2010 & Semi-structured (XML, JSON), web apps & Web, early cloud\\
+2010--now & Unstructured, streaming (social, IoT, AI) & Distributed, real-time analytics\\\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Growth facts:} IDC predicted 175 zettabytes of global data by 2025; 500+ hours of YouTube video uploaded every minute; over 75 billion IoT devices by 2025.
+
+%---------------------------------------------------------------------
+\section{The 5 Vs of Big Data}
+Originally 3 Vs (Volume, Velocity, Variety); Veracity and Value were added later.
+\fig[0.5]{8}{The 5 Vs}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{lXXX}\toprule
+V & Meaning & Example & Technology / answer\\\midrule
+\textbf{Volume} & Amount: petabytes to exabytes & Twitter $\sim$500 M tweets/day; Facebook $\sim$4 PB/day & Distributed storage: HDFS, S3, Azure Blob\\
+\textbf{Velocity} & Speed of arrival, processing and reaction & Batch: daily logs. Real-time: fraud detection & Kafka, Spark Streaming, Flink, Storm; live dashboards\\
+\textbf{Variety} & Many formats & Tables, JSON/XML, video, text, images & NoSQL (MongoDB, Cassandra), data lakes\\
+\textbf{Veracity} & Trustworthiness: inconsistent, incomplete, noisy & Fake accounts, sensor errors & Cleaning, anomaly/outlier detection, deduplication, ETL, governance\\
+\textbf{Value} & Turning data into insight / money & Netflix recommendations; Amazon dynamic pricing & ML (MLlib, TensorFlow), BI (Power BI, Tableau)\\\bottomrule
+\end{tabularx}
+\end{center}
+Poor veracity leads to poor analytics, biased models and wrong decisions.
+
+\subsection{Extended Vs}
+\begin{itemize}
+\item \textbf{Variability} -- the rate and meaning of data flow is inconsistent, e.g.\ seasonal peaks, sudden spikes during sales, or words whose meaning changes with context.
+\item \textbf{Visualization} -- presenting huge, complex data through intuitive dashboards and charts so that decision makers can actually understand it and act.
+\item \textbf{Vulnerability} -- large data collections are attractive targets, so they bring serious security, breach and privacy risks that must be managed.
+\end{itemize}
+\fig[0.5]{68}{Traditional 5 Vs and the extended Vs}
+
+\begin{exambox}[Worked example -- 5 Vs of Instagram]
+\begin{tabular}{ll}
+Volume & billions of images and videos\\
+Velocity & likes and comments in real time\\
+Variety & stories, text, reels, images\\
+Veracity & fake accounts, bots\\
+Value & ad targeting, user trend analysis\\
+\end{tabular}\\
+Practise the same table for Netflix, Uber, Amazon or Spotify.
+\end{exambox}
+
+%---------------------------------------------------------------------
+\section{Traditional Systems vs Big Data Systems}
+\subsection{Traditional systems (RDBMS)}
+Centralised, ACID-compliant, best for small, well-structured, transactional data (Oracle, MySQL, SQL Server).
+
+\textbf{Limitations:}
+\begin{enumerate}
+\item \textbf{Poor scalability} -- they scale only \emph{vertically} by buying a bigger server, which is costly and eventually hits a hardware limit.
+\item \textbf{Rigid schema} -- the table structure must be fixed in advance, and changing it on a large live database is slow and risky.
+\item \textbf{Little support for unstructured data} -- images, video, free text and logs do not fit naturally into rows and columns.
+\item \textbf{High cost} -- specialised high-end hardware and licences become very expensive when data grows to terabytes and petabytes.
+\end{enumerate}
+
+\subsection{Big Data systems}
+Distributed computing on cheap commodity hardware, \textbf{horizontal} scaling (add nodes), both batch and real-time, accept any variety, \textbf{schema-on-read}.
+
+\begin{center}
+\begin{tabular}{lll}\toprule
+Criterion & Traditional & Big Data\\\midrule
+Data format & Structured & All formats\\
+Scale & GB--TB & PB--ZB\\
+Architecture & Centralised & Distributed\\
+Schema & Schema-on-write & Schema-on-read\\
+Tools & SQL, Oracle & Hadoop, Spark, Kafka\\
+Processing & Batch only & Batch + real-time\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{defbox}[Schema-on-write vs schema-on-read]
+\textbf{Schema-on-write} (RDBMS):
+\begin{itemize}
+\item the structure (tables, columns, data types) is fixed \emph{before} any data is stored in the system;
+\item data that does not match the schema is rejected at load time, which keeps quality high but makes the system inflexible.
+\end{itemize}
+\textbf{Schema-on-read} (HDFS, data lakes):
+\begin{itemize}
+\item raw data is stored exactly as it arrives, in any format, without first designing tables;
+\item a structure is applied only when the data is \emph{read or queried}, so the same data can be interpreted in different ways for different analyses.
+\end{itemize}
+\end{defbox}
+\fig[0.55]{16}{Big Data systems: Hadoop ecosystem architecture}
+
+%---------------------------------------------------------------------
+\section{Big Data Architecture (Layers)}
+\begin{center}
+\begin{tikzpicture}[node distance=0.35cm]
+\node[blk,minimum width=11cm] (a) {1. Data sources -- IoT, apps, logs, APIs, databases};
+\node[blk,minimum width=11cm,below=of a] (b) {2. Ingestion -- Kafka, Flume, Sqoop, NiFi};
+\node[blk,minimum width=11cm,below=of b] (c) {3. Storage -- HDFS, S3, HBase, Cassandra, MongoDB};
+\node[blk,minimum width=11cm,below=of c] (d) {4. Processing -- batch: MapReduce; real-time: Spark Streaming, Flink};
+\node[blk,minimum width=11cm,below=of d] (e) {5. Analytics -- MLlib, scikit-learn, TensorFlow};
+\node[blk,minimum width=11cm,below=of e] (f) {6. Visualisation -- Power BI, Tableau, Kibana};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f} \draw[arr] (\x)--(\y);
+\end{tikzpicture}
+\end{center}
+A \textbf{governance \& metadata} layer (Apache Atlas, DataHub) runs alongside all of them. Fault tolerance, consistency and orchestration are concerns at every layer.
+\fig[0.55]{18}{Big Data architecture layers}
+
+%---------------------------------------------------------------------
+\section{Sources of Big Data}
+Four broad categories: \textbf{human-generated}, \textbf{machine-generated}, \textbf{transactional}, \textbf{sensor/IoT}.
+\fig[0.5]{30}{Sources of Big Data}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\small\begin{tabularx}{\linewidth}{p{3.6cm}Xp{2.2cm}X}\toprule
+Source & What it produces & Type & Uses\\\midrule
+Social media \& web (Facebook, X, YouTube, Reddit, blogs) & Posts, comments, images, video, likes/shares & Unstructured & Sentiment analysis, brand monitoring, trend prediction\\
+IoT \& sensors (wearables, smart homes, industrial IoT, weather) & Time series, JSON/XML, binary/images & Semi / unstructured & Real-time monitoring, predictive maintenance, automation\\
+System \& application logs (Apache, Nginx, OS, firewalls) & Access logs, error logs, clickstream -- timestamped text with metadata & Semi-structured & Troubleshooting, security auditing, user behaviour\\
+Enterprise \& transactional (CRM, ERP, banking, POS) & Sales, customers, invoices, inventory & Structured (RDBMS) & BI, customer segmentation, forecasting\\
+Media \& surveillance (CCTV, calls, medical/satellite images) & Video, audio, binary files & Unstructured & Face recognition, audio sentiment, anomaly detection\\\bottomrule
+\end{tabularx}
+\end{center}
+
+%---------------------------------------------------------------------
+\section{Types of Big Data}
+\textbf{Why classify?} The type decides the \emph{storage} (SQL vs NoSQL), the \emph{processing} (batch vs real-time) and the \emph{analysis tools} (BI, ML, NLP).
+
+\subsection{Structured}
+Rows and columns with a predefined schema. Easy to store in RDBMS, query with SQL, high integrity.
+\emph{Examples:} spreadsheets, MySQL/PostgreSQL tables, customer databases. \emph{Tools:} SQL, Excel, Tableau.
+
+\subsection{Semi-structured}
+Partial structure, \textbf{self-describing} with tags or keys; contains metadata; flexible schema.
+\emph{Examples:} JSON, XML, web/system logs, emails (header + body + attachments). \emph{Tools:} NoSQL (MongoDB, CouchDB), parsers.
+
+\subsection{Unstructured}
+No predefined format; large and complex; needs AI/ML to process; not stored in RDBMS. About \textbf{80\%} of the world's data is unstructured.
+\emph{Examples:} text documents, images, video, audio, social media content. \emph{Tools:} Hadoop, Spark, NLP libraries, TensorFlow.
+\fig[0.5]{39}{Structured $\to$ semi-structured $\to$ unstructured}
+
+\begin{center}
+\begin{tabular}{llll}\toprule
+Type & Structure & Examples & Storage\\\midrule
+Structured & Fixed schema & Tables, SQL DBs & RDBMS, Excel\\
+Semi-structured & Flexible, tagged & JSON, XML, web logs & NoSQL, flat files\\
+Unstructured & None & Video, images, text, audio & Object storage, AI tools\\\bottomrule
+\end{tabular}
+\end{center}
+\fig[0.5]{41}{Comparison of data types}
+
+\subsection{Discussion questions from class}
+\begin{itemize}
+\item \textbf{True source of Big Data?} Machines generate it, but its origin and meaning lie in \emph{human behaviour}.
+\item \textbf{Does classification help?} It organises data, but can \emph{oversimplify} real-world complexity.
+\item \textbf{Truth or patterns?} Big Data reveals patterns, not absolute truth; interpretation shapes meaning.
+\item \textbf{Is unstructured data closer to human thought?} Yes -- language, images, emotion are natural expression.
+\item \textbf{Do diverse sources help?} Both: richer insight, but more complexity and ambiguity.
+\end{itemize}
+
+\begin{exambox}[Classify these]
+JSON from an API -- semi-structured. Bank transaction table in Oracle -- structured. YouTube video with comments -- unstructured. Linux server error log -- semi-structured. Scanned handwritten medical note -- unstructured.
+\end{exambox}
+
+%---------------------------------------------------------------------
+\section{Applications of Big Data}
+\subsection{Ecosystem components used by applications}
+Ingestion (Flume, Sqoop) $\to$ Storage (HDFS, cloud) $\to$ Processing (MapReduce, Spark) $\to$ Analysis (BI, predictive models) $\to$ Visualisation (Tableau, Power BI). Core technologies: Hadoop, Spark, Kafka, NoSQL, ML/AI.
+
+\subsection{Case studies}
+\begin{itemize}
+\item \textbf{E-commerce -- recommendation engines} (Amazon, Netflix): browsing, purchase and search history fed to \emph{collaborative filtering}. Value: more sales and engagement.
+\item \textbf{Healthcare -- predictive analytics}: EMRs, lab results, wearables used to predict outbreaks and complications. Value: fewer readmissions, better outcomes.
+\item \textbf{Finance -- fraud detection}: ML on real-time transaction patterns flags unusual activity. Value: prevents losses, builds trust.
+\end{itemize}
+
+\subsection{Scope -- levels of decision making}
+\begin{center}
+\begin{tabular}{lll}\toprule
+Level & Horizon & Examples\\\midrule
+Operational & Day to day & Transactions, logistics, inventory tracking\\
+Tactical & Medium term & Customer segmentation, targeted marketing\\
+Strategic & Long term & Product development, expansion, new business models\\\bottomrule
+\end{tabular}
+\end{center}
+\fig[0.5]{54}{Scope of Big Data in logistics decision making}
+
+\subsection{Key applications by area}
+\begin{center}
+\begin{tabular}{lll}\toprule
+Area & Application & Impact\\\midrule
+Marketing analytics & Behaviour analysis, campaign optimisation & Better targeting, higher ROI\\
+Personalisation & Recommendations, dynamic pricing & Better customer experience\\
+Risk analysis & Credit scoring, fraud, supply-chain risk & Fewer losses\\\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{By industry}
+Healthcare (diagnostics, drug discovery, patient monitoring) $\cdot$ Banking/finance (fraud, risk, algorithmic trading) $\cdot$ Retail (recommendations, pricing, inventory) $\cdot$ Transport (route optimisation, fleets) $\cdot$ Manufacturing (predictive maintenance, supply chain) $\cdot$ Media (personalisation, ad targeting) $\cdot$ Public sector (traffic, smart cities).
+
+\subsection{Case study: how Amazon uses Big Data}
+\begin{enumerate}
+\item \textbf{Collection:} purchases, searches, clicks, wish lists, reviews, Alexa, mobile app.
+\item \textbf{User features:} collaborative-filtering recommendations, dynamic pricing, tailored emails, review sentiment analysis, voice shopping.
+\item \textbf{Supply chain:} regional demand forecasting, real-time truck routing, data-driven warehouse robots.
+\item \textbf{Predictive analytics:} anticipate trends (seasonality) $\to$ stock in advance, avoid stock-outs, target campaigns.
+\end{enumerate}
+
+\subsection{Ethical questions raised in class}
+\begin{itemize}
+\item Big Data shows \emph{patterns}, not complete truth; it misses context and unrecorded factors.
+\item Collecting personal data is ethical only when people give informed consent and their privacy is protected; hidden collection or misuse is unethical.
+\item Organisations that control very large datasets gain power to influence markets, decisions and even public opinion, which needs regulation.
+\item Data cannot replace human judgement; responsibility for algorithmic decisions (e.g.\ self-driving cars) stays with humans.
+\item Recommendation systems can reduce autonomy; feeds can create echo chambers; predictive policing can encode bias.
+\end{itemize}
+
+%---------------------------------------------------------------------
+\section{Challenges in Big Data}
+\subsection{Complexity beyond the 5 Vs}
+Data is linked, nested and context-sensitive; it comes from disparate sources (social + IoT + enterprise); schemas keep changing, which breaks ETL pipelines. Example: healthcare merging EHRs, wearables and genomic data.
+
+\subsection{The main challenges}
+\begin{enumerate}
+\item \textbf{Data quality \& integration} -- conflicting values, missing data (sensor outages, human error), semantic mismatch (``client'' vs ``customer''); needs schema matching, deduplication, record linkage (NiFi, Talend, Trifacta).
+\item \textbf{Scalability \& infrastructure} -- must scale horizontally; Hadoop/Spark clusters are complex to run; cloud is elastic but adds latency, cost and compliance issues; \textbf{data locality}: move computation to the data, because shuffling data is expensive. Emerging: serverless (AWS Lambda + Glue), data mesh, microservices.
+\item \textbf{Real-time processing limits} -- low latency needed for fraud detection and recommendations; trade-off of speed vs consistency (CAP); windowing (event time vs processing time), out-of-order events, back-pressure (Flink, Kafka Streams, Storm).
+\item \textbf{Security, privacy, ethics} -- breaches (Equifax), re-identification of anonymised data (Netflix prize), model bias, predictive policing, surveillance. Best practice: data minimisation, encryption at rest and in transit, differential privacy, privacy impact assessments.
+\item \textbf{Talent shortage} -- need data engineers, data scientists and domain experts; IBM: 63\% of data-science projects never reach production.
+\item \textbf{Adoption barriers} -- organisational inertia and silos, vendor lock-in, high cost, unclear ROI.
+\item \textbf{Regulation} -- GDPR (right to be forgotten, consent, portability), CCPA (opt-out of data sale), HIPAA (patient records). Effects: retention limits, audit trails, limits on automated profiling.
+\end{enumerate}
+\fig[0.5]{70}{Core components of a Big Data system}
+
+\begin{center}
+\begin{tabular}{lll}\toprule
+Application & Challenge & Consequence\\\midrule
+Fraud detection & Speed vs accuracy & False positives / missed fraud\\
+Real-time bidding & Low latency & Lost revenue\\
+Recommenders & Privacy limits & Less personalisation\\
+Predictive maintenance & Noisy IoT data & Equipment failure\\
+Public health & Integration \& privacy & Incomplete insight\\\bottomrule
+\end{tabular}
+\end{center}
+\subsection*{Discussion questions from class}
+\begin{itemize}
+\item \textbf{Privacy:} health-tracking apps collect heart rate, sleep, location; even anonymised data can be \emph{re-identified}.
+\item \textbf{Bias:} hiring algorithms trained on biased history favour some groups -- fairness depends on data \emph{and} algorithm.
+\item \textbf{Is more data always better?} No -- irrelevant or low-quality data adds noise; curation beats volume (marketing analytics).
+\item \textbf{Security:} banks' huge datasets are attractive targets; one breach has wide impact.
+\item \textbf{Can organisations use what they collect?} Smart cities often under-use data without tools and expertise.
+\item \textbf{Real-time pressure:} stock-trading algorithms react instantly -- risk of \emph{premature} decisions and volatility.
+\end{itemize}
+\textbf{Famous failures:} Cambridge Analytica (Facebook data without consent), Target predicting pregnancy, Clearview AI scraping faces, Amazon's biased hiring AI.
+
+\begin{keybox}[Summary]
+Success with Big Data needs a balance of \textbf{technology} (scalable, real-time infrastructure), \textbf{governance} (quality, privacy, compliance) and \textbf{culture/skills}.
+\end{keybox}
+
+%=====================================================================
+\part*{Part B -- Hadoop}
+\addcontentsline{toc}{part}{Part B -- Hadoop}
+
+\section{Apache Hadoop and its Ecosystem}
+\subsection{What is Hadoop?}
+\begin{itemize}
+\item Hadoop is an \textbf{open-source software framework} maintained by the Apache Software Foundation, free to use and modify.
+\item It both \textbf{stores} (through HDFS) \emph{and} \textbf{processes} (through MapReduce) very large datasets in a distributed way.
+\item It runs on \textbf{clusters of cheap commodity machines}, so capacity grows simply by adding more nodes, and failures of individual machines are expected and handled automatically.
+\end{itemize}
+Two basic parts:
+\begin{enumerate}
+\item \textbf{HDFS} -- storage: splits big files and spreads them across nodes. Scales out, fault tolerant.
+\item \textbf{MapReduce} -- processing: programming model that simplifies parallel programming. Map $\to$ \texttt{apply()}, Reduce $\to$ \texttt{summarize()}. Google used it to index the web.
+\end{enumerate}
+\textbf{Features:} cost-effective, large clusters, parallel processing, distributed data, automatic failover, data-locality optimisation, heterogeneous clusters, scalability.
+
+\subsection{History}
+\begin{center}
+\begin{tabular}{ll}\toprule
+2002 & Nutch web-crawler project (Doug Cutting, Mike Cafarella)\\
+2003 & Google GFS paper\\
+2004 & Google MapReduce paper; Nutch implements NDFS + MapReduce\\
+2006 & Hadoop becomes a sub-project of Nutch\\
+2007 & Yahoo runs Hadoop on a 1000-node cluster\\
+2008 & Top-level Apache project; beats supercomputers at sorting\\
+2011 & Hadoop 1.0\\
+2012 & Hadoop 2.0 with \textbf{YARN}\\
+2017 & Hadoop 3.0\\\bottomrule
+\end{tabular}
+\end{center}
+\fig[0.5]{132}{Hadoop features and history}
+
+\subsection{Hadoop 1.0 vs 2.0}
+In \textbf{Hadoop 1.0}, MapReduce did both resource management and data processing. \textbf{Hadoop 2.0} moved resource management into \textbf{YARN} (Yet Another Resource Negotiator), so other engines (Spark, Storm, graph, streaming) can run on the same HDFS cluster.
+\fig[0.5]{98}{Hadoop 1.0 vs Hadoop 2.0}
+
+\subsection{Ecosystem layer diagram}
+\fig[0.55]{141}{One possible layer diagram for the Hadoop system}
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{lX}\toprule
+Component & Role\\\midrule
+HDFS & Distributed file storage; scale-out, fault tolerant\\
+YARN & Flexible scheduling and resource management over HDFS (Yahoo schedules jobs on 40{,}000 servers)\\
+MapReduce & Batch parallel programming model\\
+Pig & Dataflow scripting on top of MapReduce\\
+Hive & SQL-like queries on Hadoop (created at Facebook)\\
+Giraph & Graph processing (Facebook social graph)\\
+Storm / Spark / Flink & Real-time, in-memory processing on YARN/HDFS, up to 100$\times$ faster\\
+HBase / Cassandra / MongoDB & NoSQL databases (HBase: Facebook Messenger, sparse tables)\\
+ZooKeeper & Centralised coordination: synchronisation, configuration, high availability (from Yahoo)\\
+Sqoop / Flume & Import from RDBMS / collect logs into HDFS\\\bottomrule
+\end{tabularx}
+\end{center}
+\fig[0.55]{143}{Hadoop ecosystem}
+
+%---------------------------------------------------------------------
+\section{HDFS -- Hadoop Distributed File System}
+\subsection{Architecture}
+Master--slave design:
+\begin{itemize}
+\item \textbf{NameNode} (single master): manages the file-system \emph{namespace} (metadata: file names, replicas, block locations), controls client access, and knows which blocks live on which DataNodes.
+\item \textbf{DataNodes} (many, one per machine): store the actual \emph{blocks} on local disk; serve client read/write requests; create, delete and replicate blocks \emph{on instruction from the NameNode}.
+\end{itemize}
+Files are split into large blocks (\beyond\ default 128 MB) and each block is \textbf{replicated} (\beyond\ default 3 copies) on different DataNodes/racks. Losing a node loses no data.
+\fig[0.55]{144}{Basic HDFS architecture: NameNode, DataNodes, racks, replication}
+
+\subsection{HDFS is built for large files}
+Many small files are bad -- each file uses NameNode memory for metadata. Fixes: merge/concatenate files, Sequence files, HBase/Hive configuration, \texttt{CombineFileInputFormat}.
+
+\subsection{Read process}
+\begin{enumerate}
+\item The client contacts the NameNode and asks for the locations of all blocks that make up the file it wants to read.
+\item The NameNode replies with the list of DataNodes holding each block, ordered so that the nearest replica (same node or rack) comes first.
+\item Client reads each block \emph{directly} from a DataNode (data never passes through the NameNode).
+\end{enumerate}
+\fig[0.5]{150}{HDFS read}
+
+\subsection{Write process}
+\begin{enumerate}
+\item Client asks the NameNode to create the file; NameNode checks permissions and chooses DataNodes for each block.
+\item Client sends the block to the first DataNode, which forwards it to the second, which forwards to the third -- a \textbf{pipeline}.
+\item Acknowledgements flow back along the pipeline; the client then writes the next block.
+\end{enumerate}
+\fig[0.5]{151}{HDFS write pipeline}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,node distance=0.6cm and 1.3cm]
+\node[blk,fill=orange!10] (cl) {Client};
+\node[blk,fill=blue!10,right=4.5cm of cl] (nn) {NameNode\\(metadata)};
+\node[blk,below=1.4cm of cl] (d1) {DataNode 1};
+\node[blk,right=of d1] (d2) {DataNode 2};
+\node[blk,right=of d2] (d3) {DataNode 3};
+\draw[arr] ([yshift=4pt]cl.east)--node[above,font=\scriptsize]{1. create file / which DataNodes?}([yshift=4pt]nn.west);
+\draw[arr,dashed] ([yshift=-4pt]nn.west)--node[below,font=\scriptsize]{2. DN1, DN2, DN3}([yshift=-4pt]cl.east);
+\draw[arr] (cl)--node[left,font=\scriptsize]{3. block}(d1);
+\draw[arr] (d1)--node[above,font=\scriptsize]{copy}(d2);
+\draw[arr] (d2)--node[above,font=\scriptsize]{copy}(d3);
+\draw[arr,green!50!black] (d3.south) to[bend left=25] node[below,font=\scriptsize]{4. ack flows back} (d1.south);
+\end{tikzpicture}
+\caption{HDFS write: replication pipeline (drawn for these notes)}\end{figure}
+
+%---------------------------------------------------------------------
+\section{Hadoop MapReduce 1.0 -- JobTracker and TaskTracker}
+MapReduce is the \textbf{execution engine} of Hadoop 1.0.
+\begin{itemize}
+\item \textbf{JobTracker} (on the master): receives the job from the client, breaks it into tasks, assigns tasks to slave nodes, monitors progress. Unit of execution = \emph{job}.
+\item \textbf{TaskTracker} (one on every slave): runs the tasks given by the JobTracker on the data stored locally; reports progress and results back.
+\end{itemize}
+\textbf{Master node} = JobTracker + NameNode. \textbf{Slave nodes} = TaskTracker + DataNode.
+\fig[0.55]{89}{JobTracker on the master, TaskTrackers on slaves}
+
+\subsection{Execution steps}
+\begin{enumerate}
+\item The client submits the job (program + input/output paths) to the JobTracker running on the master node.
+\item The JobTracker asks the NameNode which DataNodes hold the blocks of the input data.
+\item JobTracker asks the TaskTrackers on those nodes to run tasks on their local data (\textbf{data locality}).
+\item The outputs of the tasks are stored on DataNodes, and the NameNode is informed so it can record the new files.
+\item The TaskTrackers keep sending progress and completion reports (heartbeats) to the JobTracker.
+\item When all tasks finish, the JobTracker informs the client that the job has completed.
+\item The client contacts the NameNode to locate the output files and reads the results from the DataNodes.
+\end{enumerate}
+\fig[0.55]{91}{MapReduce 1.0 execution steps}
+\begin{exambox}
+The JobTracker is a single point of failure and a scalability bottleneck in Hadoop 1.0 -- that is why Hadoop 2.0 introduced YARN. \beyond
+\end{exambox}
+
+%---------------------------------------------------------------------
+\section{The MapReduce Paradigm}
+\subsection{Origin -- functional programming}
+Terms come from Lisp:
+\begin{itemize}
+\item \texttt{(map square '(1 2 3 4))} $\to$ \texttt{(1 4 9 16)} -- each record processed \emph{independently} (parallelisable).
+\item \texttt{(reduce + '(1 4 9 16))} $\to$ 30 -- combines all the mapped values into a single result; this is the aggregation step.
+\end{itemize}
+
+\subsection{Programming model}
+Input and output are sets of \textbf{key/value pairs}. The user writes two functions:
+\begin{defbox}[Signatures]
+\[
+\textbf{map}(k, v) \to \text{list}(k_1, v_1) \qquad\qquad \textbf{reduce}(k_1, \text{list}(v_1)) \to v_2
+\]
+$(k_1,v_1)$ is an intermediate pair; the output is the set of $(k_1, v_2)$ pairs.
+\end{defbox}
+\begin{itemize}
+\item \textbf{Map:} takes one input pair, emits intermediate key/value pairs. Many map tasks run in parallel over different records.
+\item \textbf{Shuffle \& sort} (done by the library): groups all values with the same intermediate key.
+\item \textbf{Reduce:} gets one key and an \emph{iterator} over its values (so lists bigger than memory work), merges them, usually emits zero or one value.
+\item \textbf{Partitioning:} each key goes to exactly one reducer: \texttt{reducer = hash(key) mod R}, where R is the number of reduce tasks.
+\end{itemize}
+
+\subsection{Word count -- the standard example}
+\begin{lstlisting}
+map(key, value):        // key: document name, value: document text
+    for each word w in value:
+        emit(w, 1)
+
+reduce(key, values):    // key: a word, values: iterator over counts
+    result = 0
+    for each v in values:
+        result += v
+    emit(key, result)
+\end{lstlisting}
+\textbf{Trace:} input ``see bob run'' and ``see spot throw''.
+\begin{center}
+\begin{tikzpicture}[node distance=0.4cm and 1.0cm]
+\node[blk] (i) {see bob run\\see spot throw};
+\node[blk,right=of i] (m) {see 1\\bob 1\\run 1\\see 1\\spot 1\\throw 1};
+\node[blk,right=of m] (s) {bob [1]\\run [1]\\see [1,1]\\spot [1]\\throw [1]};
+\node[blk,right=of s] (r) {bob 1\\run 1\\see 2\\spot 1\\throw 1};
+\draw[arr] (i)--node[above,font=\scriptsize]{map}(m);
+\draw[arr] (m)--node[above,font=\scriptsize]{shuffle}(s);
+\draw[arr] (s)--node[above,font=\scriptsize]{reduce}(r);
+\end{tikzpicture}
+\end{center}
+\fig[0.5]{124}{Word count illustrated}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \i/\t in {0/Split 1,1/Split 2,2/Split 3}{\node[blk,fill=gray!10,minimum width=1.8cm] (s\i) at (0,-1.3*\i) {\t};
+ \node[blk,fill=blue!10,minimum width=1.6cm] (m\i) at (3,-1.3*\i) {Map \the\numexpr\i+1};}
+\foreach \i in {0,1,2} \draw[arr] (s\i)--(m\i);
+\node[draw,dashed,rounded corners,minimum width=2.2cm,minimum height=3.6cm,align=center,fill=yellow!10] (sh) at (6.2,-1.3) {Shuffle\\\&\\sort\\(group\\by key)};
+\foreach \i in {0,1,2} \draw[arr] (m\i)--(sh);
+\node[blk,fill=green!10,minimum width=1.8cm] (r0) at (9.2,-0.6) {Reduce 1};
+\node[blk,fill=green!10,minimum width=1.8cm] (r1) at (9.2,-2.0) {Reduce 2};
+\node[blk,fill=gray!10,minimum width=1.6cm] (o0) at (12,-0.6) {Output 1};
+\node[blk,fill=gray!10,minimum width=1.6cm] (o1) at (12,-2.0) {Output 2};
+\draw[arr] (sh)--(r0); \draw[arr] (sh)--(r1); \draw[arr] (r0)--(o0); \draw[arr] (r1)--(o1);
+\node[font=\scriptsize,align=center] at (0,-3.6) {HDFS blocks};
+\node[font=\scriptsize,align=center] at (3,-3.6) {(k1,v1) pairs\\on local disk};
+\node[font=\scriptsize,align=center] at (9.2,-3.6) {hash(key) mod R};
+\node[font=\scriptsize,align=center] at (12,-3.6) {written to HDFS};
+\end{tikzpicture}
+\caption{Complete MapReduce dataflow (drawn for these notes)}\end{figure}
+\fig[0.5]{105}{Parallel map tasks}
+\fig[0.5]{108}{Reduce tasks with hash partitioning}
+
+\subsection{Applications}
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{lXX}\toprule
+Problem & Map emits & Reduce does\\\midrule
+Distributed grep & the line, if it matches the pattern & identity (copy to output)\\
+URL access frequency & (URL, 1) from each log entry & sum $\to$ (URL, total)\\
+Reverse web-link graph & (target, source) for every link source$\to$target & (target, list of sources)\\
+Term vector per host & (hostname, term vector) per document & add vectors, drop rare terms\\
+Inverted index & (word, docID) & sort IDs $\to$ (word, list of docIDs)\\
+Distributed sort & (key, record) & emit unchanged (framework sorts)\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{keybox}[Why MapReduce works]
+It hides parallelisation, fault tolerance, data locality and load balancing from the programmer. Used at Google for web-search indexing, sorting, data mining and ML. Weakness: every step writes to disk -- see Spark (Section~\ref{sec:spark}).
+\end{keybox}
+\textbf{Reading:} Jeffrey Dean and Sanjay Ghemawat, ``MapReduce: Simplified Data Processing on Large Clusters'' (Google). MapReduce combines \emph{parallelisation + aggregation}; failure handling, scheduling and fault tolerance are active research areas.
+
+%=====================================================================
+\part*{Part C -- Distributed Data Stores}
+\addcontentsline{toc}{part}{Part C -- Distributed Data Stores}
+
+\section{The CAP Theorem}
+Proposed by Eric Brewer (Berkeley), proved by Gilbert and Lynch.
+\begin{defbox}[CAP]
+A distributed system can guarantee \textbf{at most two} of:
+\begin{enumerate}
+\item \textbf{Consistency (C):} all nodes see the same data at the same time; a read returns the latest write.
+\item \textbf{Availability (A):} every request to a working node receives a response quickly, all the time, even if some other nodes have failed.
+\item \textbf{Partition tolerance (P):} the system keeps working even when the network splits.
+\end{enumerate}
+\end{defbox}
+
+\subsection{Why each one matters}
+\begin{itemize}
+\item \textbf{Availability:} 500 ms extra latency at Amazon/Google can cut revenue by 20\%; each extra millisecond costs Amazon about \$6 M a year; users lose focus after $\sim$1 s; SLAs are mostly about latency.
+\item \textbf{Consistency:} a bank account updated from a phone must show the same balance on the laptop; flight bookings by thousands of users must all see each other's updates.
+\item \textbf{Partition tolerance:} partitions really happen -- router outages, cut undersea cables, DNS failures, rack-switch failure inside a datacenter.
+\end{itemize}
+
+\subsection{The trade-off}
+Because partitions are unavoidable in the cloud, \textbf{P is mandatory}, so a system really chooses between \textbf{C and A} during a partition.
+\fig[0.5]{160}{CAP triangle -- pick two}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small]
+\coordinate (C) at (0,3.6); \coordinate (A) at (-3.4,0); \coordinate (P) at (3.4,0);
+\draw[very thick,fill=blue!4] (C)--(A)--(P)--cycle;
+\node[above,font=\bfseries] at (C) {Consistency};
+\node[below left,font=\bfseries] at (A) {Availability};
+\node[below right,font=\bfseries] at (P) {Partition tolerance};
+\node[align=center,left=0.15cm,font=\scriptsize] at ($(C)!0.5!(A)$) {\textbf{CA}\\single-site RDBMS};
+\node[align=center,right=0.15cm,font=\scriptsize] at ($(C)!0.5!(P)$) {\textbf{CP}\\HBase, BigTable,\\Spanner, MongoDB};
+\node[align=center,below=0.25cm,font=\scriptsize] at ($(A)!0.5!(P)$) {\textbf{AP}: Cassandra, Dynamo, Riak, Voldemort};
+\node[align=center,font=\scriptsize,text width=3cm] at (0,1.2) {Network partition happens $\Rightarrow$ choose C \emph{or} A};
+\end{tikzpicture}
+\caption{CAP theorem: each edge is a design choice (drawn for these notes)}\end{figure}
+\begin{center}
+\begin{tabular}{lp{6cm}p{5.5cm}}\toprule
+Choice & Behaviour & Examples\\\midrule
+CP & Consistent, may refuse requests during a partition & HBase, HyperTable, BigTable, Spanner\\
+AP & Always answers, may return stale data & Cassandra, Riak, Dynamo, Voldemort\\
+CA & No partition tolerance & Non-replicated RDBMS\\\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Case study: IRCTC (Tatkal booking at 10 AM)}
+Millions of users $\to$ load balancer $\to$ virtual queue $\to$ seat allocation $\to$ Kafka-like queue $\to$ payment, on distributed databases.
+\begin{itemize}
+\item \textbf{Search} queries are served from read replicas -- this favours availability, and slightly stale seat counts are acceptable while browsing.
+\item \textbf{Booking} writes go to the main database -- this favours consistency, so the same seat can never be sold to two passengers.
+\item Conflicts are certain, so a \textbf{pessimistic lock} is taken on the seat -- for milliseconds, not until payment.
+\end{itemize}
+\fig[0.5]{156}{IRCTC booking architecture}
+
+\subsection{Case study: Netflix}
+Netflix runs in several AWS regions with data replicated between them, so partitions are a reality.
+\begin{itemize}
+\item \textbf{Viewing history:} written to Cassandra with \texttt{LOCAL\_QUORUM}; if some nodes are unreachable the write still succeeds and spreads asynchronously (AP).
+\item \textbf{Recommendations:} user events flow through Kafka to ML models updated asynchronously; availability is preferred -- slightly old suggestions are fine.
+\item \textbf{Resilience:} chaos engineering -- \emph{Chaos Monkey} kills random production instances; \emph{Chaos Kong} simulates losing a whole AWS region. \emph{Hystrix} implements the \textbf{circuit-breaker} pattern with fallbacks to stop cascading failures. An edge service (Zuul) with \emph{Ribbon} and \emph{Eureka} provides routing, service discovery and load balancing.
+\end{itemize}
+
+%---------------------------------------------------------------------
+\section{Consistency Models}
+\begin{defbox}[Eventual consistency]
+\begin{itemize}
+\item It is a \textbf{weak consistency model} used by highly available distributed stores such as Cassandra and DynamoDB.
+\item Condition: once clients stop making new updates to a particular key, the system is left to propagate the latest value.
+\item Result: all replicas \textbf{eventually converge} to the same, latest value -- although for a short time different replicas may return different values.
+\end{itemize}
+\end{defbox}
+\begin{itemize}
+\item If writes continue, a ``wave'' of updates lags behind the latest values but keeps catching up.
+\item Clients may read stale values during heavy back-to-back writes; converges quickly in quiet periods.
+\end{itemize}
+\begin{center}
+\begin{tabular}{lll}\toprule
+ & Strong consistency & Eventual consistency\\\midrule
+Guarantee & Immediate, on all nodes & Over time\\
+Latency & Higher & Lower\\
+Availability & Lower & Higher\\
+Examples & Banking, RDBMS & Social likes, DNS, email sync, Cassandra, DynamoDB\\\bottomrule
+\end{tabular}
+\end{center}
+\fig[0.5]{173}{Real-world eventual consistency}
+
+\subsection{ACID vs BASE}
+\begin{center}
+\begin{tabular}{ll}\toprule
+RDBMS -- \textbf{ACID} & Key-value stores -- \textbf{BASE}\\\midrule
+Atomicity & \textbf{B}asically \textbf{A}vailable\\
+Consistency & \textbf{S}oft state\\
+Isolation & \textbf{E}ventual consistency\\
+Durability & -- prefers availability over consistency\\\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Implementation patterns}
+\begin{itemize}
+\item \textbf{Gossip protocol} -- each node periodically exchanges its state (membership, heartbeats) with a few random nodes, so information spreads through the whole cluster.
+\item \textbf{Event sourcing} -- every change is stored as an event in an ordered log; replaying the events rebuilds a consistent state on any replica.
+\item \textbf{Vector clocks} -- track causality and order of events (logical, not physical, clocks).
+\item \textbf{CRDTs} -- conflict-free replicated data types, designed so that independently updated replicas can always be merged automatically into the same state.
+\end{itemize}
+\fig[0.5]{174}{Implementation patterns}
+
+\subsection{Gossip-style cluster membership (Cassandra)}
+Each node keeps a list of (address, heartbeat counter, local time). Nodes periodically gossip their list to random others; on receipt the list is merged keeping the higher heartbeat. A node whose heartbeat has not increased for $T_{\text{fail}}$ is marked failed. Clocks are asynchronous -- only local times are used.
+\fig[0.5]{176}{Gossip-style membership}
+\textbf{Other weak consistency models:} Cassandra offers eventual consistency; others include causal, read-your-writes, session, monotonic-read and FIFO consistency. \beyond
+
+%---------------------------------------------------------------------
+\section{Key-Value Stores and NoSQL}
+\subsection{The key-value abstraction}
+Business key $\to$ value: item number $\to$ product info (Flipkart); flight number $\to$ availability (EaseMyTrip); tweet ID $\to$ tweet (Twitter); account number $\to$ account (bank).
+It is a \textbf{dictionary} (insert, lookup, delete by key -- like a hash table) but \textbf{distributed}, reusing ideas from P2P \textbf{distributed hash tables (DHTs)}.
+
+\subsection{Why not just an RDBMS?}
+RDBMS: schema-based tables, unique primary keys, foreign keys, SQL with joins.
+
+\textbf{Example (from class):}
+\begin{center}\small
+\begin{tabular}{lllll}\toprule
+\multicolumn{5}{c}{\texttt{users}}\\
+user\_id (PK) & name & zipcode & blog\_url & blog\_id (FK)\\\midrule
+110 & Smith & 98765 & smith.com & 11\\
+331 & Antony & 54321 & antony.in & 12\\
+767 & John & 75676 & john.net & 13\\\bottomrule
+\end{tabular}\quad
+\begin{tabular}{llll}\toprule
+\multicolumn{4}{c}{\texttt{blog}}\\
+id (PK) & url & last\_updated & num\_posts\\\midrule
+11 & smith.com & 9/7/17 & 991\\
+13 & john.net & 4/2/18 & 57\\
+12 & antony.in & 15/6/16 & 1090\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{lstlisting}
+SELECT zipcode FROM users WHERE name = "John";
+SELECT url FROM blog WHERE id = 11;
+SELECT users.zipcode, blog.num_posts
+FROM users JOIN blog ON users.blog_url = blog.url;
+\end{lstlisting}
+In a NoSQL store the same data has no imposed schema, some rows miss columns, and there are no foreign keys or joins.
+
+ Today's workloads mismatch this:
+\begin{itemize}
+\item data is large and often unstructured, so it is difficult to design a fixed schema into which all of it fits;
+\item there are huge numbers of random reads and writes from millions of clients, and the workload is often write-heavy;
+\item foreign keys and joins, the main strengths of an RDBMS, are rarely needed by these applications.
+\end{itemize}
+\textbf{Needs:} speed, no single point of failure, low total cost of ownership, fewer admins, incremental scalability -- \textbf{scale out, not up}.
+
+\begin{center}
+\begin{tabular}{lll}\toprule
+ & Scale up (vertical) & Scale out (horizontal)\\\midrule
+How & Replace with bigger machines & Add more cheap COTS machines\\
+Cost & High (above price sweet spot) & Low\\
+Upgrade & Replace often & Phase new machines in, old ones out\\
+Used by & Traditional systems & Modern datacenters and clouds\\\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{NoSQL data model}
+\textbf{NoSQL = ``Not Only SQL''.} Core API: \texttt{get(key)} and \texttt{put(key, value)} (plus extras such as CQL in Cassandra).
+Tables are called column families (Cassandra), tables (HBase), collections (MongoDB). Unlike RDBMS tables they may have no schema, rows may miss some columns, no foreign keys, joins often unsupported; index tables are allowed.
+
+\subsection{Column-oriented storage}
+RDBMS stores a whole \emph{row} together; NoSQL stores a \emph{column} (or column group) together.
+\textbf{Benefit:} range queries on one column are fast -- e.g.\ ``all blog IDs updated in the last month'' reads only the \texttt{last\_updated} and \texttt{blog\_id} columns, not the whole table.
+
+%---------------------------------------------------------------------
+\section{Apache Cassandra}
+Distributed key-value store, designed at Facebook, now Apache; runs within and across datacenters. Used by IBM, Adobe, HP, eBay, Twitter, Netflix (tracks video positions).
+
+\subsection{Key $\to$ server mapping (partitioner)}
+Cassandra uses a \textbf{ring-based DHT} (like Chord, but without finger tables or routing). With $m=7$, positions are $0\ldots127$. A key is hashed onto the ring; the \textbf{first server clockwise} is its primary replica, and the next servers hold backup replicas. A client sends the request to any node, which acts as \textbf{coordinator}. One ring per datacenter.
+\fig[0.5]{271}{Cassandra ring: key K13 stored on N16 with backups on the next nodes}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small]
+\draw[thick] (0,0) circle (2.4);
+\foreach \n/\pos in {16/16,32/32,45/45,80/80,96/96,112/112}{
+  \pgfmathsetmacro{\ang}{90-\pos/128*360}
+  \node[circle,draw,fill=blue!10,inner sep=1.5pt,font=\scriptsize] (N\n) at (\ang:2.4) {N\n};}
+\pgfmathsetmacro{\ka}{90-13/128*360}
+\fill[red] (\ka:2.4) circle (2.5pt); \node[red,font=\scriptsize] at (\ka:2.85) {K13};
+\node[font=\scriptsize] at (90:2.85) {0};
+\draw[->,red,thick] (\ka:2.1) arc (\ka:{90-16/128*360+3}:2.1);
+\node[draw,rounded corners,fill=green!10,font=\scriptsize,align=left] at (5.2,1) {Primary replica: N16\\(first node clockwise)\\Backups: N32, N45};
+\node[draw,rounded corners,fill=orange!10] (cl) at (-4.6,-1.6) {Client};
+\draw[arr] (cl)--node[above,font=\scriptsize,sloped]{request}(N96);
+\node[font=\scriptsize,align=center] at (-4.6,-0.4) {any node becomes\\the \emph{coordinator}};
+\end{tikzpicture}
+\caption{Cassandra ring ($m=7$, positions 0--127), drawn for these notes}\end{figure}
+
+\subsection{Consistency levels (chosen per operation)}
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{lX}\toprule
+Level & Meaning\\\midrule
+ANY & Any server, even a non-replica; coordinator caches write -- fastest\\
+ONE & At least one replica -- fast, but no tolerance if that one fails\\
+QUORUM & Majority of replicas across all DCs -- global consistency, still fast\\
+LOCAL\_QUORUM & Quorum only in the coordinator's DC -- faster\\
+EACH\_QUORUM & Quorum in every DC\\
+ALL & All replicas -- strong consistency, slowest\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Quorums}
+A \textbf{quorum} is a majority ($>50\%$) of the $N$ replicas. \textbf{Any two quorums intersect}, so a read quorum always contains at least one replica with the latest write. Quorums are faster than ALL but still strongly consistent.
+\fig[0.4]{180}{Two quorums of five replicas always overlap}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small]
+\foreach \i in {1,...,5} \node[circle,draw,fill=gray!10,minimum size=0.8cm] (r\i) at (1.6*\i,0) {R\i};
+\draw[red,thick,rounded corners] (0.9,-0.6) rectangle (5.7,0.6); \node[red] at (3.2,0.9) {Write quorum W=3};
+\draw[blue,thick,rounded corners,dashed] (4.1,-0.75) rectangle (8.7,0.75); \node[blue] at (6.4,-1.05) {Read quorum R=3};
+\node[align=left,font=\scriptsize] at (12,0) {N=5: W+R=6>5\\$\Rightarrow$ R3 is in both,\\read sees latest write};
+\end{tikzpicture}
+\caption{Why $W+R>N$ guarantees an up-to-date read (drawn for these notes)}\end{figure}
+\begin{itemize}
+\item \textbf{Reads:} client picks $R \le N$; coordinator waits for $R$ replies, returns the newest; in the background checks the other $N-R$ and does \textbf{read repair}.
+\item \textbf{Writes:} client picks $W \le N$; either blocks until $W$ acks, or asynchronous (write and return).
+\end{itemize}
+\begin{defbox}[Quorum conditions]
+\[ W + R > N \qquad\text{and}\qquad W > N/2 \]
+The first makes read and write sets overlap; the second prevents two conflicting writes.
+\end{defbox}
+\begin{center}
+\begin{tabular}{ll}\toprule
+Setting & Good for\\\midrule
+$W=1,\ R=1$ & Very few reads and writes\\
+$W=N,\ R=1$ & Read-heavy workloads\\
+$W=N/2+1,\ R=N/2+1$ & Write-heavy workloads\\
+$W=1,\ R=N$ & Write-heavy with one writer per key\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{exambox}[Quick check]
+$N=5$, $W=3$, $R=3$: $3+3=6>5$ and $3>2.5$ -- strongly consistent. $N=5$, $W=2$, $R=2$: $4\not>5$ -- may read stale data.
+\end{exambox}
+
+%=====================================================================
+\part*{Part D -- Streaming and In-Memory Processing}
+\addcontentsline{toc}{part}{Part D -- Streaming and In-Memory Processing}
+
+\section{Apache Kafka}
+\subsection{Batch vs streaming}
+\begin{center}
+\begin{tabular}{lll}\toprule
+ & Batch & Streaming\\\midrule
+Data & Collected in chunks, scheduled & Continuous, as it arrives\\
+Latency & Hours to days & Milliseconds\\
+Use & Reports, analytics & Fraud detection, IoT alerts\\
+Tools & Hadoop MR, AWS Glue, BigQuery & Kafka, Spark Streaming, Flink, Dataflow\\\bottomrule
+\end{tabular}
+\end{center}
+\fig[0.5]{190}{Batch vs stream processing}
+
+\subsection{What is Kafka?}
+\begin{itemize}
+\item Kafka is a high-performance, real-time \textbf{messaging system}, open source and part of the Apache projects.
+\item It is \textbf{distributed and partitioned}: topics are split into partitions spread over many servers so the load is shared.
+\item It is highly \textbf{fault tolerant} (partitions are replicated) and highly \textbf{scalable} (add more brokers and partitions as data grows).
+\item It can process and deliver \textbf{millions of messages per second} to many receivers with low latency.
+\item History: built at LinkedIn $\to$ open-sourced early 2011 $\to$ top-level Apache project Oct 2012 $\to$ stable 0.8.2.0 (Feb 2015), 0.8.2.1 (May 2015).
+\item It is used by thousands of companies, such as Netflix, Uber, PayPal, Airbnb and Cisco, for event pipelines and real-time analytics.
+\end{itemize}
+
+Business activity is a set of \textbf{event streams}: orders and shipments (retail), stock ticks (finance), clicks and searches (web), sensor readings (IoT).
+
+\subsection{Use cases}
+Messaging service $\cdot$ real-time stream processing (feeding Storm/Spark) $\cdot$ log aggregation into HDFS $\cdot$ external commit log for distributed systems $\cdot$ event sourcing (time-ordered event history).
+\fig[0.5]{194}{Kafka use cases}
+\fig[0.5]{197}{Aggregating user activity from many portals into real-time monitoring and Hadoop}
+
+\subsection{Data model}
+\begin{itemize}
+\item \textbf{Message} -- one unit of data sent through Kafka, such as a line of a log file, a row of stock-market data or an error message.
+\item \textbf{Topic} -- a named category into which related messages are grouped, e.g.\ LogMessage or StockMessage.
+\item \textbf{Producer} -- a process that creates messages and publishes them into a topic.
+\item \textbf{Consumer} -- a process that subscribes to topics and receives (reads) the messages published to them.
+\item \textbf{Broker} -- a Kafka server that stores and serves messages; a set of brokers is a \textbf{cluster}.
+\end{itemize}
+
+\subsection{Topics and partitions}
+A topic is split into one or more \textbf{partitions}. Each partition is an ordered, append-only \textbf{commit log}; each message has an \textbf{offset}. Messages are appended at one end and consumed from the other.
+\begin{itemize}
+\item Partitions are the \textbf{unit of parallelism} -- more partitions, more parallel consumers.
+\item Each partition must fit on a single Kafka server, but the different partitions of one topic are spread across several servers.
+\end{itemize}
+\fig[0.5]{199}{A topic with partitions and offsets}
+
+\subsection{Partition distribution and replication}
+Each partition is replicated on several brokers. One is the \textbf{leader} (handles all reads/writes), the rest are \textbf{followers} (copy the data). If the leader dies a follower becomes leader; \textbf{ZooKeeper} handles leader election and coordination.
+Replication is \textbf{primary--backup}: the leader propagates writes and waits for all live replicas; a down replica is skipped until it returns. With replication factor $n$, Kafka tolerates $n-1$ failures.
+\fig[0.5]{201}{Partitions distributed across servers}
+
+\subsection{Producers and consumers}
+\begin{itemize}
+\item \textbf{Producer} chooses the topic \emph{and} the partition; the topic must already exist.
+\item \textbf{Consumers} belong to \textbf{consumer groups}. Each message is delivered to \textbf{exactly one consumer in each group}.
+\end{itemize}
+\fig[0.5]{202}{Producer placing messages into topic partitions}
+\fig[0.5]{203}{Consumer groups}
+\fig[0.55]{204}{Kafka architecture}
+
+\subsection{Two messaging models}
+\begin{center}
+\begin{tabular}{p{7cm}p{7cm}}\toprule
+\textbf{Queue} & \textbf{Publish--subscribe}\\\midrule
+Each message consumed by only one consumer & Each message received by all subscribers\\
+Any available consumer can take it & Each subscriber gets every message\\
+In order of arrival & In order of production\\
+Kafka: all consumers in \emph{one} group & Kafka: each consumer in its \emph{own} group\\\bottomrule
+\end{tabular}
+\end{center}
+\fig[0.5]{205}{Types of messaging system}
+\begin{figure}[H]\centering
+\includegraphics[width=0.45\linewidth]{img/s206.jpg}\hfill\includegraphics[width=0.45\linewidth]{img/s207.jpg}
+\caption{Queue system (left) vs publish--subscribe system (right) \emph{(class slides 206, 207)}}\end{figure}
+
+\subsection{Guarantees and persistence}
+\begin{enumerate}
+\item Messages sent by a producer to a particular topic partition are appended in exactly the order they were sent.
+\item A consumer instance receives the messages of a partition in the same order in which they were stored.
+\item A topic with replication factor $N$ can tolerate up to $N-1$ server failures without losing committed messages.
+\end{enumerate}
+\textbf{Persistence:} messages are written immediately to the Linux file system (no loss), reads/writes use the OS page cache, messages are batched into compressed \emph{message sets}, and one binary format is shared by producers, brokers and consumers.
+
+\subsection{Kafka as a streaming platform}
+\textbf{Kafka Core} (transport and store streams) + \textbf{Kafka Connect} (import/export to other systems) + \textbf{Kafka Streams} (Java library to process streams live). Analogy: Unix pipes -- Streams are the commands, Core is the pipe, Connect is I/O redirection.
+
+%---------------------------------------------------------------------
+\section{Apache Spark}\label{sec:spark}
+\subsection{Why Spark? -- the problem with MapReduce}
+MapReduce writes results to disk after every step for fault tolerance. That is expensive for:
+\begin{itemize}
+\item \textbf{iterative} jobs, such as machine-learning algorithms that pass over the same data many times -- each pass re-reads from disk;
+\item \textbf{interactive} queries, where a user asks many ad-hoc questions on the same dataset and expects fast answers.
+\end{itemize}
+It lacks efficient data sharing between steps; specialised systems (Pregel, iterative MapReduce) appeared for each model.
+\fig[0.5]{229}{MapReduce: expensive save to disk between stages}
+
+\subsection{What is Spark?}
+\begin{itemize}
+\item Spark is a fast, general-purpose \textbf{cluster-computing system} for large-scale data processing.
+\item It was developed at UC Berkeley's AMPLab (2012) and is now a top Apache project used widely in industry and research.
+\item It is compatible with Hadoop and works with any Hadoop-supported storage system (HDFS, S3, SequenceFile, Avro\ldots).
+\end{itemize}
+\begin{itemize}
+\item \textbf{Efficiency:} in-memory computing (up to 100$\times$ faster), general computation graphs (DAGs).
+\item \textbf{Usability:} rich APIs in Scala, Java, Python, R; 2--10$\times$ less code; interactive shell.
+\item \textbf{Runs on:} a single machine (local multicore, as a library), Amazon EC2 (launch scripts), or private clusters managed by Mesos, YARN or Spark's standalone mode.
+\end{itemize}
+
+\subsection{Resilient Distributed Datasets (RDDs)}
+\begin{defbox}[RDD]
+\begin{itemize}
+\item \textbf{Resilient} -- if a partition is lost it is rebuilt automatically from its lineage, so no data is lost.
+\item \textbf{Distributed} -- the records are split into partitions spread across the nodes of the cluster and processed in parallel.
+\item \textbf{Immutable} -- an RDD is never modified; every operation creates a new RDD, which makes recovery and parallelism simple.
+\item Built through \textbf{coarse-grained transformations} (map, filter, join\ldots) that apply the same operation to every record.
+\item Can be \textbf{cached in memory}, so later steps or repeated queries reuse it without reading from disk again.
+\end{itemize}
+\end{defbox}
+\fig[0.5]{232}{RDDs read once from HDFS and cached between steps}
+\textbf{Fault recovery by lineage:} Spark logs the transformations used to build each RDD (its \emph{lineage graph}). If a partition is lost, it simply recomputes that partition from its parents. No replication cost when nothing fails.
+\fig[0.5]{236}{Lineage rebuilds a lost partition}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,node distance=0.5cm and 1.9cm]
+\node[blk,fill=gray!10] (h) {HDFS file};
+\node[blk,right=of h] (a) {RDD lines};
+\node[blk,right=of a] (b) {RDD words};
+\node[blk,right=of b] (c) {RDD (w,1)};
+\node[blk,right=of c,fill=green!10] (d) {counts};
+\draw[arr] (h)--node[above,font=\scriptsize]{textFile}(a);
+\draw[arr] (a)--node[above,font=\scriptsize]{flatMap}(b);
+\draw[arr] (b)--node[above,font=\scriptsize]{map}(c);
+\draw[arr] (c)--node[above,font=\scriptsize]{reduceByKey}(d);
+\node[below=0.9cm of b,align=center,font=\scriptsize,text width=9cm,draw,dashed,rounded corners] {Transformations are only recorded (lineage). An \textbf{action} such as \texttt{collect} or \texttt{save} runs the chain. If a partition of ``words'' is lost, Spark re-runs only \texttt{flatMap} on that partition of ``lines''.};
+\end{tikzpicture}
+\caption{Lineage graph of a Spark word count (drawn for these notes)}\end{figure}
+
+\subsection{RDD operations}
+\begin{itemize}
+\item \textbf{Transformations} build a new RDD: \texttt{map}, \texttt{filter}, \texttt{join}, \texttt{groupBy}\ldots\ (\beyond\ lazy -- nothing runs until an action).
+\item \textbf{Actions} return a result: \texttt{count}, \texttt{collect}, \texttt{print}/\texttt{save}.
+\item \textbf{Control:} \emph{partitioning} (how data is split) and \emph{persistence} (keep in memory or on disk).
+\end{itemize}
+
+\subsection{Spark built-in libraries}
+One core engine with libraries on top -- a ``standard library for Big Data''.
+\fig[0.5]{219}{Spark stack: Spark SQL, Streaming, GraphX, MLlib on Spark Core}
+\begin{itemize}
+\item \textbf{Spark SQL} -- module for loading and querying structured data from Hive tables, JSON or other sources using SQL inside Spark programs.
+\begin{lstlisting}
+c = HiveContext(sc)
+rows = c.sql("select text, year from hivetable")
+rows.filter(lambda r: r.year > 2013).collect()
+c.jsonFile("tweets.json").registerAsTable("tweets")
+c.sql("select text, user.name from tweets")
+\end{lstlisting}
+\item \textbf{Spark Streaming} -- splits a live stream into small batches every $X$ seconds and processes them with Spark; exactly-once semantics; unifies batch, interactive and streaming.
+\item \textbf{MLlib} -- classification (logistic regression, linear SVM, naive Bayes, trees), regression (GLMs, trees), collaborative filtering (ALS, NMF), clustering (k-means), decomposition (SVD, PCA), optimisation (SGD, L-BFGS).
+\item \textbf{GraphX} -- graphs built from RDDs of vertices and edges. Algorithms: PageRank, personalised PageRank, shortest path, graph colouring, triangle counting, k-core, k-truss, ALS, belief propagation, Gibbs sampling, graph SSL.
+\end{itemize}
+\fig[0.5]{221}{GraphX pipeline: raw data $\to$ graph $\to$ PageRank $\to$ results}
+\fig[0.45]{224}{Spark Streaming: micro-batches}
+\textbf{Applications:} Twitter spam classification, EM for traffic prediction, k-means, ALS matrix factorisation, in-memory OLAP on Hive data, SQL on Spark.
+
+\textbf{Community:} most active open-source Big Data project -- 200+ developers, 50+ companies (Yahoo, Intel, IBM, Amazon, eBay, Cloudera\ldots).
+
+\begin{center}
+\begin{tabular}{lll}\toprule
+ & Hadoop MapReduce & Spark\\\midrule
+Intermediate data & Disk & Memory (RDD cache)\\
+Speed & Slower & Up to 100$\times$ faster\\
+Iterative / interactive & Poor & Excellent\\
+Fault tolerance & Replication on disk & Lineage recomputation\\
+API & Map and Reduce only & Many operators, SQL, ML, graph, streaming\\\bottomrule
+\end{tabular}
+\end{center}
+
+%---------------------------------------------------------------------
+\section{Scala for Spark}
+Spark is written in \textbf{Scala}: a high-level JVM language, object-oriented + functional, statically typed with type inference, as fast as Java, fully interoperable with Java. Learn it with the interactive shell (\texttt{scala}).
+
+\begin{lstlisting}
+var x: Int = 7          // mutable, type given
+var x = 7               // type inferred
+val y = "hi"            // read-only (like final)
+
+def square(x: Int): Int = x * x      // last expression is returned
+def announce(text: String) { println(text) }
+
+var arr = new Array[Int](8);  arr(5) = 7     // () for indexing
+var lst = List(1, 2, 3)                      // List[Int], immutable
+
+val list = List(1, 2, 3)
+list.foreach(x => println(x))   // 1 2 3
+list.map(_ + 2)                 // List(3, 4, 5)
+list.filter(_ % 2 == 1)         // List(1, 3)
+list.reduce(_ + _)              // 6
+\end{lstlisting}
+
+\textbf{Closure syntax:} \texttt{(x: Int) => x + 2} (full) $\to$ \texttt{x => x + 2} (type inferred) $\to$ \texttt{\_ + 2} (each argument used once). Long bodies can use a block or a named function: \texttt{list.map(addTwo)}.
+
+\begin{center}
+\begin{tabular}{ll}\toprule
+Method on \texttt{Seq[T]} & Meaning\\\midrule
+\texttt{map(f)} & pass each element through f\\
+\texttt{flatMap(f)} & one-to-many map\\
+\texttt{filter(f)} & keep elements where f is true\\
+\texttt{exists(f)} / \texttt{forall(f)} & true if one / all pass\\
+\texttt{reduce(f)} & merge elements with f\\
+\texttt{groupBy(f)} & Map from f(x) to elements\\
+\texttt{sortBy(f)} & sort by f(x)\\\bottomrule
+\end{tabular}
+\end{center}
+\beyond\ Word count in Spark/Scala:
+\begin{lstlisting}
+sc.textFile("hdfs://...").flatMap(_.split(" "))
+  .map(w => (w, 1)).reduceByKey(_ + _).saveAsTextFile("out")
+\end{lstlisting}
+
+%=====================================================================
+\newpage
+\section{Exam-Ready Definitions}
+Write these as 3--5 line answers: definition sentence, key points, one example.
+\input{glossary}
+\newpage
+\section{Revision Sheet}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{lX}\toprule
+Topic & Must remember\\\midrule
+Definition & Gartner (3 Vs + new processing), NIST (exceeds traditional capacity); defined by challenges\\
+5 Vs & Volume, Velocity, Variety, Veracity, Value; + Variability, Visualization, Vulnerability\\
+Data types & Structured (schema, RDBMS), semi (JSON/XML/logs, NoSQL), unstructured (80\%, AI)\\
+Traditional vs BD & vertical vs horizontal, schema-on-write vs on-read, batch vs batch+real-time\\
+Architecture & sources $\to$ ingestion $\to$ storage $\to$ processing $\to$ analytics $\to$ visualisation\\
+Decisions & operational, tactical, strategic\\
+Challenges & quality/integration, scalability, real-time, security/privacy, talent, adoption, regulation (GDPR, CCPA, HIPAA)\\
+Hadoop & HDFS + MapReduce (+ YARN in 2.0); NameNode (metadata) vs DataNode (blocks)\\
+MR 1.0 & JobTracker (master) + TaskTracker (slave); 7 execution steps\\
+MapReduce & map(k,v)$\to$list(k1,v1); reduce(k1,list(v1))$\to$v2; hash(key) \% R\\
+CAP & pick 2 of C, A, P; P is required $\Rightarrow$ choose C or A; CP: HBase, AP: Cassandra\\
+Consistency & strong vs eventual; ACID vs BASE; gossip, vector clocks, CRDT\\
+Quorum & majority; $W+R>N$, $W>N/2$; ANY, ONE, QUORUM, LOCAL\_QUORUM, EACH\_QUORUM, ALL\\
+NoSQL & get/put; scale out; no schema/joins; column-oriented storage\\
+Cassandra & ring DHT, coordinator, replicas clockwise, tunable consistency\\
+Kafka & topic $\to$ partitions (commit log, offset); producer, consumer group, broker, ZooKeeper; leader/follower; $N-1$ failures\\
+Queue vs pub-sub & one consumer per message vs all subscribers\\
+Spark & in-memory, RDD (immutable, partitioned, cached), lineage, transformations vs actions\\
+Spark libs & SQL, Streaming (micro-batch), MLlib, GraphX\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Likely exam questions}
+\begin{enumerate}
+\item Define Big Data and explain the 5 Vs with an example platform.
+\item Differentiate structured, semi-structured and unstructured data with examples and storage.
+\item Compare traditional data systems and Big Data systems. What is schema-on-read?
+\item Draw and explain the layered Big Data architecture.
+\item Discuss the major challenges of Big Data, including privacy and regulation.
+\item Explain HDFS architecture and the read/write process.
+\item Explain JobTracker and TaskTracker and the MapReduce 1.0 execution steps.
+\item Write map and reduce functions for word count / inverted index / reverse web-link graph and trace an example.
+\item State and explain the CAP theorem with examples of CP and AP systems (IRCTC, Netflix).
+\item Strong vs eventual consistency; ACID vs BASE.
+\item Explain quorum reads and writes; why $W+R>N$; Cassandra consistency levels.
+\item Explain the Kafka data model and architecture; queue vs publish--subscribe.
+\item Why Spark over MapReduce? Explain RDDs and lineage.
+\item Describe Spark's built-in libraries.
+\end{enumerate}
+
+\subsection*{Further reading (from slides)}
+\begin{itemize}
+\item V.~Mayer-Sch\"onberger, \emph{Big Data: A Revolution}; T.~White, \emph{Hadoop: The Definitive Guide}.
+\item Google papers: MapReduce, BigTable, GFS; Apache Hadoop documentation.
+\item Zaharia et al., ``Spark: Cluster Computing with Working Sets''; ``Resilient Distributed Datasets''.
+\item Kafka Streams examples and docs (Apache, Confluent); \emph{Kafka Streams in Action}.
+\end{itemize}
+
+\end{document}

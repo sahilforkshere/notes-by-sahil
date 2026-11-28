@@ -1,0 +1,333 @@
+% Exam-ready definitions -- included by bda_notes.tex and bda_slide_questions.tex
+\newcommand{\term}[1]{\par\medskip\noindent{\large\bfseries #1}\par\nobreak\smallskip}
+
+\subsection*{A. Foundations}
+
+\term{Big Data}
+Big Data refers to datasets so large, fast-changing or diverse that they cannot be captured, stored, managed and analysed in acceptable time with traditional database tools on a single machine.
+\begin{itemize}
+\item \textbf{Gartner:} high-volume, high-velocity and/or high-variety information assets that demand cost-effective, new forms of processing for better decisions, insight and process optimisation.
+\item \textbf{NIST:} data that exceeds the capacity of traditional methods and systems.
+\item It is defined by its \emph{challenges}, not only by size.
+\item \emph{Example:} Facebook generating about 4 PB per day; YouTube receiving 500+ hours of video per minute.
+\end{itemize}
+
+\term{Volume}
+Volume is the sheer quantity of data generated and stored, ranging from terabytes to petabytes and exabytes.
+\begin{itemize}
+\item It makes single-server storage impossible and requires distributed storage (HDFS, Amazon S3, Azure Blob).
+\item \emph{Example:} Twitter produces about 500 million tweets a day.
+\end{itemize}
+
+\term{Velocity}
+Velocity is the speed at which data is generated, ingested and must be processed and acted upon.
+\begin{itemize}
+\item Two modes: \textbf{batch} (periodic processing of stored data, e.g.\ daily logs) and \textbf{real-time/stream} (event-driven, e.g.\ fraud detection).
+\item Tools: Kafka, Spark Streaming, Flink, Storm.
+\end{itemize}
+
+\term{Variety}
+Variety is the diversity of data formats and sources -- structured tables, semi-structured JSON/XML, and unstructured text, images, audio and video.
+\begin{itemize}
+\item Main challenge: integration and interoperability of different formats.
+\item Handled with NoSQL databases (MongoDB, Cassandra) and data lakes that store raw formats.
+\end{itemize}
+
+\term{Veracity}
+Veracity is the trustworthiness, accuracy and quality of data -- the degree to which it is free from noise, inconsistency, bias and missing values.
+\begin{itemize}
+\item Poor veracity leads to poor analytics, biased models and wrong decisions.
+\item Improved by data cleaning, outlier/anomaly detection, deduplication, ETL and data governance.
+\end{itemize}
+
+\term{Value}
+Value is the useful insight or business benefit that can be extracted from data; it is the ultimate purpose of collecting Big Data.
+\begin{itemize}
+\item Achieved through analytics, machine learning (MLlib, TensorFlow) and BI (Power BI, Tableau).
+\item \emph{Example:} Netflix recommendations, Amazon dynamic pricing (data monetisation).
+\end{itemize}
+
+\term{Extended Vs -- Variability, Visualization, Vulnerability}
+\begin{itemize}
+\item \textbf{Variability:} inconsistency in the rate or meaning of data flow -- seasonal peaks, sudden spikes, words whose meaning changes with context.
+\item \textbf{Visualization:} presenting complex data in an understandable form (dashboards, charts) so humans can act on it.
+\item \textbf{Vulnerability:} the security and privacy risks that come with collecting and storing large amounts of data.
+\end{itemize}
+
+\term{Structured data}
+Structured data is data organised in a fixed format of rows and columns that follows a predefined schema, so every record has the same fields.
+\begin{itemize}
+\item Stored in RDBMS and spreadsheets; queried easily with SQL; high integrity and consistency.
+\item \emph{Examples:} bank transaction tables, student records, inventory in MySQL.
+\end{itemize}
+
+\term{Semi-structured data}
+Semi-structured data does not fit a rigid table but has some organisation through tags, keys or markers that make it self-describing, with a flexible schema.
+\begin{itemize}
+\item Contains metadata; fields may vary between records.
+\item Stored in NoSQL (MongoDB, CouchDB) or flat files; read with parsers.
+\item \emph{Examples:} JSON, XML, web server logs, emails (headers + body).
+\end{itemize}
+
+\term{Unstructured data}
+Unstructured data has no predefined data model or organisation, so it cannot be stored meaningfully in rows and columns.
+\begin{itemize}
+\item About 80\% of all data; usually large and complex.
+\item Needs AI/ML, NLP or computer vision to extract meaning; stored in HDFS, object storage, data lakes.
+\item \emph{Examples:} videos, images, audio, free text, social-media posts.
+\end{itemize}
+
+\term{Schema-on-write}
+Schema-on-write is the approach in which the structure (schema) of data is defined \emph{before} the data is stored, and data must conform to it at load time.
+\begin{itemize}
+\item Used by traditional RDBMS; non-conforming data is rejected.
+\item Gives fast, reliable queries but is inflexible to change and to new data types.
+\end{itemize}
+
+\term{Schema-on-read}
+Schema-on-read is the approach in which data is stored in its raw form and a structure is applied only \emph{when the data is read} for analysis.
+\begin{itemize}
+\item Used by HDFS, data lakes, Hive and NoSQL.
+\item Allows any variety of data and different interpretations of the same data; loading is fast.
+\end{itemize}
+
+\term{Vertical scaling (scale up) vs horizontal scaling (scale out)}
+\begin{itemize}
+\item \textbf{Scale up:} increasing capacity by replacing a machine with a more powerful one (more CPU, RAM, disk). Expensive, has an upper limit, machines must be replaced often -- used by traditional systems.
+\item \textbf{Scale out:} increasing capacity by adding more cheap commodity (COTS) machines to a cluster. Cheaper, nearly unlimited, incremental -- used by Big Data systems and clouds.
+\end{itemize}
+
+\term{Data lake}
+A data lake is a central repository that stores large amounts of raw data of any type (structured, semi-structured, unstructured) in its native format until it is needed, using schema-on-read.
+\begin{itemize}
+\item Contrasts with a data warehouse, which stores cleaned, structured data with a fixed schema.
+\end{itemize}
+
+\term{ETL (Extract, Transform, Load)}
+ETL is the process of \textbf{extracting} data from source systems, \textbf{transforming} it (cleaning, converting, joining, aggregating) and \textbf{loading} it into a target store such as a warehouse.
+\begin{itemize}
+\item Central to data integration and improving veracity; tools include NiFi, Talend, Sqoop.
+\end{itemize}
+
+\term{Data governance}
+Data governance is the set of policies, roles, standards and processes that ensure data is accurate, secure, private, compliant with law and used responsibly across an organisation.
+\begin{itemize}
+\item Covers metadata, lineage, access control, quality and regulation (GDPR, HIPAA). Tools: Apache Atlas, DataHub.
+\end{itemize}
+
+\term{Batch processing vs stream processing}
+\begin{itemize}
+\item \textbf{Batch processing:} data is collected over a period and processed together at scheduled intervals; high latency (hours/days), suited to reports. Tools: Hadoop MapReduce.
+\item \textbf{Stream processing:} data is processed continuously as each event arrives; low latency (milliseconds), suited to fraud detection, IoT alerts. Tools: Kafka, Spark Streaming, Flink, Storm.
+\end{itemize}
+
+\subsection*{B. Hadoop}
+
+\term{Apache Hadoop}
+Hadoop is an open-source Apache framework for the distributed storage and parallel processing of very large datasets across clusters of commodity computers.
+\begin{itemize}
+\item Core parts: \textbf{HDFS} (storage), \textbf{MapReduce} (processing) and, from Hadoop 2.0, \textbf{YARN} (resource management).
+\item Features: scalability, fault tolerance via replication, data locality, low cost.
+\item Origin: Nutch project (Doug Cutting, Mike Cafarella), inspired by Google's GFS and MapReduce papers.
+\end{itemize}
+
+\term{HDFS (Hadoop Distributed File System)}
+HDFS is Hadoop's distributed file system that splits large files into blocks, stores the blocks across many machines and replicates each block for fault tolerance.
+\begin{itemize}
+\item Master--slave architecture: one \textbf{NameNode}, many \textbf{DataNodes}.
+\item Optimised for large files and high-throughput sequential access (write once, read many).
+\item Default block size 128 MB and replication factor 3.
+\end{itemize}
+
+\term{NameNode}
+The NameNode is the master server of HDFS that manages the file-system namespace and metadata -- file names, permissions, the list of blocks of each file and which DataNodes hold them.
+\begin{itemize}
+\item It controls client access and instructs DataNodes to create, delete and replicate blocks.
+\item It does not store file data itself.
+\end{itemize}
+
+\term{DataNode}
+A DataNode is a slave server in HDFS that stores the actual data blocks on its local disk and serves read and write requests from clients.
+\begin{itemize}
+\item It creates, deletes and replicates blocks on instruction from the NameNode and sends regular heartbeats and block reports.
+\end{itemize}
+
+\term{Replication (HDFS)}
+Replication is the storing of multiple copies of each data block on different DataNodes (and racks), so data survives node or rack failures and can be read from the nearest copy.
+
+\term{Data locality}
+Data locality is the principle of moving the computation to the node where the data is stored instead of moving large data across the network, reducing network traffic and speeding up processing.
+
+\term{MapReduce}
+MapReduce is a programming model and execution framework for processing large datasets in parallel across a cluster, in which the user writes a \textbf{map} function and a \textbf{reduce} function and the framework handles parallelisation, scheduling, data movement and fault tolerance.
+\begin{itemize}
+\item \texttt{map(k, v)} $\to$ list of intermediate $(k_1, v_1)$ pairs.
+\item The framework \textbf{shuffles and sorts} so all values of a key are grouped.
+\item \texttt{reduce(k}$_1$\texttt{, list(v}$_1$\texttt{))} $\to$ $v_2$ (merged output).
+\item \emph{Example:} word count, inverted index, distributed grep.
+\end{itemize}
+
+\term{Map function}
+The map function, written by the user, takes one input key/value pair and produces a set of intermediate key/value pairs. Each record is processed independently, so many map tasks run in parallel.
+
+\term{Reduce function}
+The reduce function, written by the user, receives one intermediate key with an iterator over all values for that key and merges them into a smaller set of values (usually zero or one output).
+
+\term{Shuffle and sort}
+Shuffle and sort is the framework phase between map and reduce in which intermediate pairs are partitioned by key (\texttt{hash(key) mod R}), transferred to the correct reducer and sorted so that all values of the same key arrive together.
+
+\term{JobTracker}
+The JobTracker is the master daemon of Hadoop MapReduce 1.0 that receives jobs from clients, splits them into tasks, assigns tasks to TaskTrackers (preferring nodes with the data), and monitors their progress and failures.
+
+\term{TaskTracker}
+The TaskTracker is the slave daemon on each worker node in MapReduce 1.0 that executes the map and reduce tasks assigned by the JobTracker on local data and reports progress and results back.
+
+\term{YARN (Yet Another Resource Negotiator)}
+YARN is the resource-management layer introduced in Hadoop 2.0 that separates cluster resource management and job scheduling from data processing, allowing many engines (MapReduce, Spark, Storm, graph processing) to share one Hadoop cluster.
+
+\term{Hadoop ecosystem}
+The Hadoop ecosystem is the collection of tools built around HDFS and YARN: Hive (SQL-like queries), Pig (dataflow scripts), HBase (NoSQL store), Sqoop (RDBMS import/export), Flume (log collection), ZooKeeper (coordination), Spark/Storm/Flink (fast and streaming processing), Giraph (graph processing).
+
+\term{ZooKeeper}
+ZooKeeper is a centralised coordination service for distributed systems that provides configuration management, naming, synchronisation, leader election and group membership, helping ensure high availability (used by Hadoop, HBase and Kafka).
+
+\subsection*{C. Distributed data stores}
+
+\term{CAP theorem}
+The CAP theorem (Eric Brewer; proved by Gilbert and Lynch) states that a distributed data system can simultaneously guarantee at most two of the following three properties:
+\begin{itemize}
+\item \textbf{Consistency:} every read returns the most recent write; all nodes see the same data at the same time.
+\item \textbf{Availability:} every request receives a response quickly, even if some nodes fail.
+\item \textbf{Partition tolerance:} the system continues to operate despite network failures that split nodes into groups.
+\end{itemize}
+Since partitions are unavoidable, real systems choose between C and A during a partition: CP (HBase, BigTable) or AP (Cassandra, Dynamo).
+
+\term{Strong consistency}
+Strong consistency guarantees that once a write completes, every subsequent read from any node returns that value; all replicas appear as a single up-to-date copy. It gives correctness at the cost of higher latency and lower availability (e.g.\ banking).
+
+\term{Eventual consistency}
+Eventual consistency is a weak consistency model which guarantees that if no new updates are made to a data item, all replicas will eventually converge to the same latest value.
+\begin{itemize}
+\item Reads may temporarily return stale data, but availability and performance are high.
+\item Used by Cassandra, DynamoDB, DNS; e.g.\ like counts appearing with a delay.
+\end{itemize}
+
+\term{ACID}
+ACID is the set of properties guaranteed by relational database transactions: \textbf{Atomicity} (all or nothing), \textbf{Consistency} (data moves from one valid state to another), \textbf{Isolation} (concurrent transactions do not interfere) and \textbf{Durability} (committed data survives failures).
+
+\term{BASE}
+BASE is the consistency philosophy of many NoSQL/key-value stores: \textbf{Basically Available} (system always responds), \textbf{Soft state} (state may change over time even without input, as replicas sync) and \textbf{Eventual consistency}. It prefers availability over strict consistency.
+
+\term{NoSQL}
+NoSQL (``Not Only SQL'') databases are non-relational databases designed for large-scale, distributed, flexible-schema data, typically scaling out on commodity hardware.
+\begin{itemize}
+\item Types: key-value (Redis, Dynamo), column-family (Cassandra, HBase), document (MongoDB), graph (Neo4j).
+\item No fixed schema, rows may miss columns, joins and foreign keys usually not supported.
+\end{itemize}
+
+\term{Key-value store}
+A key-value store is a distributed dictionary that stores data as (key, value) pairs and supports basic operations \texttt{put(key, value)}, \texttt{get(key)} and \texttt{delete(key)}, spreading keys over many servers using techniques from distributed hash tables.
+\begin{itemize}
+\item \emph{Example:} tweet ID $\to$ tweet; account number $\to$ account details.
+\end{itemize}
+
+\term{Column-oriented storage}
+Column-oriented storage stores the values of each column (or column family) together on disk instead of storing whole rows together, so queries that read a few columns over many rows are fast and data compresses well.
+
+\term{Apache Cassandra}
+Cassandra is an open-source, distributed, AP key-value/column-family store (originally from Facebook) that places data on a hash ring of nodes without a master, replicates it across nodes and datacenters, and lets clients choose a consistency level per operation.
+
+\term{Partitioner / consistent hashing ring}
+The partitioner is the function that maps each key to a position on a ring of hash values; the key is stored on the first node clockwise from that position (primary replica) and on the next nodes (backup replicas). Adding or removing a node only moves the keys of its neighbours.
+
+\term{Coordinator}
+In Cassandra, the coordinator is whichever node receives a client request; it forwards the request to the replicas responsible for the key and returns the result to the client according to the chosen consistency level.
+
+\term{Quorum}
+A quorum is a majority of the replicas of a data item ($> N/2$). Because any two quorums overlap, reading from a read quorum and writing to a write quorum with $W + R > N$ (and $W > N/2$) guarantees that a read sees the latest write while being faster than contacting all replicas.
+
+\term{Consistency level (Cassandra)}
+The consistency level is the number of replicas that must acknowledge a read or write before it is reported successful: ANY, ONE, QUORUM, LOCAL\_QUORUM, EACH\_QUORUM, ALL -- trading speed against consistency per operation.
+
+\term{Read repair}
+Read repair is the background process in which the coordinator, after answering a read, compares the remaining replicas and updates those holding stale values with the latest version.
+
+\term{Gossip protocol}
+A gossip protocol is a decentralised communication method in which each node periodically exchanges its membership/heartbeat information with a few randomly chosen nodes, so information spreads through the cluster like an epidemic; nodes whose heartbeat stops increasing for $T_{\text{fail}}$ are marked failed.
+
+\term{Vector clock}
+A vector clock is a list of counters, one per node, attached to each data version to capture the causal (happened-before) order of events in a distributed system and to detect conflicting concurrent updates -- a logical rather than physical clock.
+
+\term{CRDT (Conflict-free Replicated Data Type)}
+A CRDT is a data structure designed so that replicas can be updated independently and concurrently and then merged automatically into the same state without conflicts (e.g.\ grow-only counters, sets).
+
+\term{Event sourcing}
+Event sourcing is a pattern in which every change to application state is stored as an immutable, time-ordered event; the current state can be rebuilt by replaying the events (supported by Kafka).
+
+\term{Circuit breaker (Hystrix)}
+A circuit breaker is a resilience pattern that stops calling a failing service after repeated errors and returns a fallback response, preventing cascading failures across microservices (Netflix Hystrix).
+
+\subsection*{D. Kafka and Spark}
+
+\term{Apache Kafka}
+Kafka is an open-source, distributed, partitioned and replicated publish--subscribe messaging and streaming platform that stores streams of records durably and lets producers write and consumers read them in real time at very high throughput.
+\begin{itemize}
+\item Developed at LinkedIn; highly scalable and fault tolerant.
+\item Uses: messaging, real-time stream processing, log aggregation, commit log, event sourcing.
+\end{itemize}
+
+\term{Topic}
+A topic is a named category or feed to which producers publish messages and from which consumers read them (e.g.\ ``orders'', ``logs'').
+
+\term{Partition}
+A partition is an ordered, immutable, append-only sequence of messages (a commit log) that forms part of a topic. Partitions are Kafka's unit of parallelism and are distributed and replicated across brokers.
+
+\term{Offset}
+An offset is the sequential ID number given to each message within a partition; it uniquely identifies the message and lets a consumer track how far it has read.
+
+\term{Producer}
+A producer is a client process that creates messages and publishes them to a Kafka topic, choosing the partition (by key or round-robin).
+
+\term{Consumer and consumer group}
+A consumer is a process that subscribes to topics and reads messages. A consumer group is a set of consumers sharing the work of a topic: each message is delivered to exactly one consumer within each group, while different groups each receive all messages.
+
+\term{Broker}
+A broker is a Kafka server that receives messages from producers, stores them on disk in partitions and serves them to consumers. A Kafka cluster consists of several brokers coordinated through ZooKeeper.
+
+\term{Leader and follower replicas}
+For each partition one broker is the leader, handling all reads and writes, and the others are followers that copy its data. If the leader fails, a follower is elected leader, so a replication factor $N$ tolerates $N-1$ failures.
+
+\term{Queue vs publish--subscribe}
+\begin{itemize}
+\item \textbf{Queue (point-to-point):} each message is consumed by exactly one of the available consumers -- load is shared.
+\item \textbf{Publish--subscribe:} each message is delivered to every subscriber -- broadcast.
+\end{itemize}
+
+\term{Apache Spark}
+Spark is an open-source, general-purpose cluster-computing engine (UC Berkeley AMPLab) that processes large datasets in memory using Resilient Distributed Datasets, making iterative and interactive workloads up to 100 times faster than MapReduce, with APIs in Scala, Java, Python and R.
+
+\term{RDD (Resilient Distributed Dataset)}
+An RDD is Spark's core abstraction: an immutable, partitioned collection of records distributed across the cluster, created by coarse-grained transformations on stored data or other RDDs, which can be cached in memory and is automatically rebuilt after failure using its lineage.
+
+\term{Lineage}
+Lineage is the record (a directed acyclic graph) of the transformations used to build an RDD from its source data. Spark uses it to recompute only the lost partitions after a failure, instead of replicating data.
+
+\term{Transformation and action}
+\begin{itemize}
+\item A \textbf{transformation} creates a new RDD from an existing one (\texttt{map}, \texttt{filter}, \texttt{flatMap}, \texttt{join}, \texttt{reduceByKey}); it is lazy and only recorded.
+\item An \textbf{action} returns a result to the driver or writes output (\texttt{count}, \texttt{collect}, \texttt{saveAsTextFile}) and triggers execution of the recorded transformations.
+\end{itemize}
+
+\term{Spark SQL, Spark Streaming, MLlib, GraphX}
+\begin{itemize}
+\item \textbf{Spark SQL:} module for querying structured data (Hive, JSON, Parquet) using SQL and DataFrames.
+\item \textbf{Spark Streaming:} processes live data streams by dividing them into small batches (micro-batches) processed with Spark.
+\item \textbf{MLlib:} Spark's scalable machine-learning library (classification, regression, clustering, collaborative filtering, PCA).
+\item \textbf{GraphX:} Spark's graph-processing library (PageRank, shortest paths, community detection).
+\end{itemize}
+
+\term{Scala}
+Scala is a statically typed JVM language that combines object-oriented and functional programming, with type inference and closures; Spark is written in Scala and its concise syntax (\texttt{list.map(\_ + 2)}) suits data-parallel code.
+
+\term{Closure}
+A closure is an anonymous function that can be passed as a value and may use variables from its surrounding scope, e.g.\ \texttt{x => x + 2}; Spark ships closures to worker nodes to apply them to each partition.

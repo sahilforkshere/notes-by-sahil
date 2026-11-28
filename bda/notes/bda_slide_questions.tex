@@ -1,0 +1,372 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=1pt,topsep=2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\pagestyle{fancy}\fancyhf{}
+\lhead{Big Data Analytics -- Slide Questions with Exam Answers}
+\rhead{\thepage}
+\newtcolorbox{qbox}{colback=blue!4,colframe=blue!50!black}
+\newcommand{\Q}[2]{\begin{qbox}\textbf{Q#1.} #2\end{qbox}}
+\lstset{basicstyle=\ttfamily\small,frame=single,backgroundcolor=\color{gray!6},columns=fullflexible}
+
+\begin{document}
+\sloppy
+\begin{center}
+{\LARGE\bfseries Big Data Analytics}\\[3pt]
+{\large Every question asked in the class slides -- answered in exam format}\\[3pt]
+{\small Short questions: 2--3 marks \quad Long questions: 5 marks \quad Slide numbers refer to Merged.pdf}
+\end{center}
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Lecture 1 -- Big Data Introduction}
+\subsection{Quick quiz (slide 21)}
+
+\Q{1.1}{List the 5 Vs of Big Data.}
+\begin{enumerate}
+\item \textbf{Volume} -- huge amount of data (PB--EB), e.g.\ Facebook $\sim$4 PB/day.
+\item \textbf{Velocity} -- speed at which data arrives and must be processed, e.g.\ fraud detection in real time.
+\item \textbf{Variety} -- many formats: structured, semi-structured, unstructured.
+\item \textbf{Veracity} -- trustworthiness/quality: noise, inconsistency, missing values.
+\item \textbf{Value} -- useful insight or business benefit extracted, e.g.\ Netflix recommendations.
+\end{enumerate}
+
+\Q{1.2}{Name two limitations of traditional database systems.}
+\begin{enumerate}
+\item \textbf{Poor scalability} -- only vertical scaling (bigger machine), which is costly and has a ceiling.
+\item \textbf{Rigid schema} -- schema changes are difficult; unstructured data (video, text) is poorly supported.
+\end{enumerate}
+(Also: high hardware cost at large scale; batch-only, centralised.)
+
+\Q{1.3}{What is schema-on-read?}
+\begin{itemize}
+\item Data is stored in its \textbf{raw form} without a predefined schema.
+\item A structure is \textbf{applied only when the data is read} or queried.
+\item Used by HDFS, data lakes and NoSQL; allows any variety of data and flexible analysis.
+\item Opposite: \textbf{schema-on-write} (RDBMS) -- schema fixed before loading; non-conforming data rejected.
+\end{itemize}
+
+\Q{1.4}{Give one real-time processing tool.}
+Apache \textbf{Kafka} (streaming platform) -- others: Spark Streaming, Apache Flink, Apache Storm.
+
+\subsection{Key questions (slide 23)}
+\Q{1.5}{What is Big Data?}
+Extremely large and complex datasets that cannot be stored or processed with traditional methods (Gartner: high-volume, high-velocity, high-variety assets that need new forms of processing; NIST: data exceeding the capacity of traditional systems). It is used to discover patterns, trends and human behaviour.
+
+\Q{1.6}{Can Big Data represent the complete truth about society?}
+\textbf{No.}
+\begin{itemize}
+\item It shows patterns only in the data that was \emph{collected}.
+\item It misses context, emotions and unrecorded factors; groups without digital presence are under-represented.
+\item It can contain bias from how data was gathered.
+\end{itemize}
+
+\Q{1.7}{Is collecting large amounts of personal data ethical?}
+It depends on \textbf{how} it is collected and used.
+\begin{itemize}
+\item Ethical: informed consent, transparency, minimum necessary data, security, purpose limitation.
+\item Unethical: hidden collection, privacy violation, misuse beyond the stated purpose (studied in Information Ethics; regulated by GDPR etc.).
+\end{itemize}
+
+\Q{1.8}{Does Big Data give too much power to organisations?}
+\textbf{Yes, it can.} Organisations that control huge datasets can influence decisions, markets and public opinion (e.g.\ targeted political ads). Regulation, transparency and competition are needed to balance this power.
+
+\Q{1.9}{Can Big Data replace human judgement?}
+\textbf{No.} Analytics is powerful, but human reasoning, values, ethics and experience are needed to interpret results, consider context and take responsible decisions.
+
+\subsection{Activity and assignment (slides 20, 22)}
+\Q{1.10}{Analyse the 5 Vs of a real-world platform (Instagram / Netflix / Uber / TikTok). [5]}
+\textbf{Instagram} (from class):
+\begin{center}
+\begin{tabular}{ll}\toprule
+Volume & Billions of photos and videos stored\\
+Velocity & Likes, comments, stories generated in real time\\
+Variety & Images, reels, stories, text captions, DMs, metadata\\
+Veracity & Fake accounts, bots, spam\\
+Value & Ad targeting, trend detection, feed ranking\\\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Netflix:}
+\begin{center}
+\begin{tabular}{lp{12cm}}\toprule
+Volume & Viewing history of $>$200 M users, petabytes of video\\
+Velocity & Play/pause/skip events streamed live (via Kafka)\\
+Variety & Video files, ratings, search text, device logs\\
+Veracity & Shared accounts mix tastes; incomplete ratings\\
+Value & Personalised recommendations (most viewing comes from them), content investment decisions\\\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Uber:} Volume -- millions of trips/day; Velocity -- live GPS every few seconds; Variety -- GPS, payments, ratings, maps; Veracity -- GPS drift, fake trips; Value -- surge pricing, ETA prediction, driver matching.
+
+%=====================================================================
+\section{Lecture 2 -- Sources and Types of Big Data}
+\subsection{Quick quiz (slide 45)}
+\Q{2.1}{Name three sources of Big Data.}
+\begin{enumerate}
+\item \textbf{Social media and web} -- posts, videos, likes (unstructured).
+\item \textbf{IoT and sensors} -- wearables, smart meters, weather sensors (semi/unstructured).
+\item \textbf{Transactional/enterprise systems} -- bank records, POS, ERP, CRM (structured).
+\end{enumerate}
+(Also: system logs, media/surveillance.)
+
+\Q{2.2}{What is semi-structured data? Give an example.}
+\begin{itemize}
+\item Data with \textbf{partial structure}: not in rows/columns, but \textbf{self-describing} through tags or keys (contains metadata), with a flexible schema.
+\item \textbf{Example:} a JSON record \\ \texttt{\{"name":"Asha", "age":21, "skills":["SQL","Spark"]\}}\\; also XML files, web server logs, emails.
+\item Stored in NoSQL databases (MongoDB, CouchDB).
+\end{itemize}
+
+\Q{2.3}{How is structured data different from unstructured data?}
+\begin{center}
+\begin{tabular}{lll}\toprule
+ & Structured & Unstructured\\\midrule
+Format & Rows and columns, fixed schema & No predefined format\\
+Storage & RDBMS, spreadsheets & HDFS, object storage, data lakes\\
+Querying & SQL, easy & Needs AI/ML, NLP, computer vision\\
+Share of data & Small ($\sim$20\%) & Large ($\sim$80\%)\\
+Examples & Bank transactions, customer tables & Videos, images, tweets, audio\\\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Key questions (slide 44)}
+\Q{2.4}{What is the true ``source'' of Big Data -- machines or human existence?}
+Machines (sensors, servers, apps) \emph{generate} the data, but its \textbf{origin and meaning lie in human behaviour}, choices and interactions -- clicks, purchases, movements.
+
+\Q{2.5}{Does classifying data limit or enhance our understanding of reality?}
+It \textbf{enhances organisation} -- helps choose storage, tools and pipelines -- but it \textbf{risks oversimplifying} real-world information, which is often mixed (e.g.\ a tweet has structured metadata and unstructured text).
+
+\Q{2.6}{Can Big Data ever represent truth, or only patterns of behaviour?}
+It reveals \textbf{patterns, not absolute truth}; interpretation always shapes meaning, and correlation is not causation.
+
+\Q{2.7}{Is unstructured data closer to human thought than structured data?}
+\textbf{Yes} -- it reflects natural expression (language, images, emotion) rather than rigid tables designed by systems.
+
+\Q{2.8}{Do diverse data sources lead to deeper knowledge or greater confusion?}
+\textbf{Both.} Diversity enriches insight (a fuller picture) but also increases complexity, inconsistency and ambiguity -- integration and veracity become harder.
+
+\subsection{Activity and assignment (slides 42, 46)}
+\Q{2.9}{Classify the datasets.}
+\begin{center}
+\begin{tabular}{lll}\toprule
+Dataset & Type & Reason\\\midrule
+JSON output from an API & Semi-structured & key--value tags, flexible schema\\
+Bank transaction table in Oracle & Structured & fixed rows/columns in RDBMS\\
+YouTube video with comments & Unstructured & video + free text\\
+Linux server error log & Semi-structured & timestamped lines with fields\\
+Scanned handwritten medical note & Unstructured & image of free handwriting\\\bottomrule
+\end{tabular}
+\end{center}
+
+\Q{2.10}{Collect 3 real-world data sources, describe them, state the type and justify.}
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{lXlX}\toprule
+Source & Description & Type & Justification\\\midrule
+YouTube & Videos, comments, metadata & Unstructured & Video/text has no fixed schema\\
+Smartwatch & Heart rate, steps sent as JSON time series & Semi-structured & Tagged fields, flexible\\
+College ERP & Student marks, fees, attendance tables & Structured & Fixed relational schema\\
+UPI app & Transaction ID, amount, time, payee & Structured & Every record same fields\\\bottomrule
+\end{tabularx}
+\end{center}
+
+%=====================================================================
+\section{Lecture 3 -- Applications of Big Data}
+\subsection{Quick quiz (slide 63)}
+\Q{3.1}{Name two sectors where Big Data is used.}
+\textbf{Healthcare} (predictive diagnostics, outbreak prediction) and \textbf{Finance} (fraud detection, credit scoring). Others: retail, manufacturing, transport, media.
+
+\Q{3.2}{What is one way Big Data helps in healthcare?}
+It \textbf{predicts disease risk} and complications by analysing EMRs, lab results and wearable data -- reducing readmissions and improving outcomes.
+
+\Q{3.3}{How does Big Data improve marketing strategies?}
+By analysing customer behaviour (clicks, purchases, demographics) to \textbf{segment customers and run targeted, personalised campaigns}, which improves ROI.
+
+\Q{3.4}{Give one example of a Big Data application in finance.}
+\textbf{Fraud detection} using real-time transaction monitoring with machine learning -- unusual location, amount or frequency triggers an alert.
+
+\subsection{Interactive activity: How Amazon uses Big Data (slides 56--60)}
+\Q{3.5}{How does Amazon collect data?}
+Purchase history, product searches, clicks, wish lists, reviews; Alexa voice data, mobile app and website interactions -- a continuous flow revealing preferences and browsing patterns.
+
+\Q{3.6}{What data-driven features enhance user experience?}
+Personalised recommendations (collaborative filtering + ML), dynamic pricing based on demand/competition, tailored emails, review sentiment analysis, voice shopping via Alexa.
+
+\Q{3.7}{How does Big Data support Amazon's supply chain and logistics?}
+Regional demand forecasting for inventory, real-time tracking to route delivery trucks, data-driven warehouse robots for fast picking and packing.
+
+\Q{3.8}{How does Amazon use predictive analytics?}
+Predicts future buying trends from history and seasonality $\to$ proactive stocking (no stock-outs/overstock); predicts customer response $\to$ targeted ads, higher conversion. Improves satisfaction and efficiency.
+
+\subsection{Key questions (slide 62)}
+\Q{3.9}{Who is morally responsible for decisions made by data-driven algorithms?}
+Example: self-driving car accidents -- manufacturer, programmer or user? \textbf{Humans remain responsible}; clear ethical and legal guidelines on accountability are needed.
+
+\Q{3.10}{Does reliance on Big Data diminish human autonomy?}
+Recommendation systems (Netflix, Amazon) nudge users to follow suggestions subconsciously, reducing independent choice. Awareness and conscious curation can restore autonomy.
+
+\Q{3.11}{Can Big Data provide objective truths?}
+\textbf{No.} Predictive policing uses past crime data that may reflect \emph{biased policing}, not actual crime. Data needs context and caution.
+
+\Q{3.12}{Does a data-driven society enhance or threaten creativity and freedom?}
+Both. Personalised feeds help discovery but create \textbf{echo chambers}, limiting exposure to diverse views and constraining thought.
+
+\subsection{Assignment (slide 64)}
+\Q{3.13}{Choose a company: what data does it collect, how does it use it, what value does it create? [5]}
+\textbf{Uber}
+\begin{itemize}
+\item \textbf{Data collected:} live GPS of drivers and riders, trip history, payments, ratings, traffic, app events.
+\item \textbf{Use:} driver--rider matching, ETA prediction, surge (dynamic) pricing from demand/supply, route optimisation, fraud detection, safety monitoring.
+\item \textbf{Value:} shorter waits, higher driver utilisation, higher revenue in peak hours, better customer trust.
+\end{itemize}
+\textbf{Walmart:} POS transactions, inventory, weather, social trends $\to$ demand forecasting, stock replenishment, pricing $\to$ lower costs, fewer stock-outs.
+
+%=====================================================================
+\section{Lecture 4 -- Challenges in Big Data}
+\subsection{Quick quiz (slide 82)}
+\Q{4.1}{What are two major technical challenges in Big Data?}
+\begin{enumerate}
+\item \textbf{Scalability of infrastructure} -- horizontal scaling, complex clusters, cost of data movement.
+\item \textbf{Real-time processing limits} -- low latency vs consistency, out-of-order events, back-pressure.
+\end{enumerate}
+
+\Q{4.2}{Name one regulatory issue affecting Big Data.}
+\textbf{GDPR} -- the \emph{right to be forgotten} and explicit consent requirements; also CCPA (opt-out of data sale) and HIPAA (patient data).
+
+\Q{4.3}{What is a common cause of poor data integration?}
+\textbf{Inconsistent formats and lack of standardised schemas} across sources (e.g.\ ``client'' vs ``customer'', different date formats).
+
+\Q{4.4}{What ethical risk arises from training AI on biased datasets?}
+The model \textbf{perpetuates or amplifies existing bias}, giving unfair or discriminatory outcomes (e.g.\ Amazon's hiring AI favouring men).
+
+\subsection{Key questions (slide 83)}
+\Q{4.5}{How does data privacy get compromised in large-scale collection?}
+Health apps collect heart rate, sleep and location; even anonymised data can be \textbf{re-identified} by linking datasets; weak safeguards and breaches expose personal data. Need stronger privacy frameworks and user control.
+
+\Q{4.6}{Do biases in data lead to unfair outcomes?}
+\textbf{Yes} -- hiring algorithms trained on biased history favour certain groups and reinforce inequality. Fairness depends on both data quality and algorithm design.
+
+\Q{4.7}{Is more data always better?}
+\textbf{No} -- irrelevant or low-quality data adds noise and misleading conclusions (marketing analytics). Curation and quality beat raw volume.
+
+\Q{4.8}{How secure are Big Data systems against cyber threats?}
+Large datasets (e.g.\ bank transactions) are attractive targets; one breach has wide consequences. Need encryption, access control, monitoring and robust security infrastructure.
+
+\Q{4.9}{Can organisations manage and interpret the data they collect?}
+Often not -- smart cities gather traffic and energy data but under-use it without tools and expertise. The challenge is turning collection into actionable insight.
+
+\Q{4.10}{Does real-time processing create pressure for premature decisions?}
+Yes -- algorithmic stock trading reacts instantly, sometimes without deeper analysis, increasing volatility and risk. Speed must be balanced with accuracy.
+
+\subsection{Interactive activity (slide 80)}
+\Q{4.11}{Identify one real-world Big Data challenge and propose a mitigation. [5]}
+\textbf{Challenge: Amazon's biased hiring AI.} Trained on 10 years of mostly male resumes, it penalised resumes containing ``women's''.\\
+\textbf{Mitigation:}
+\begin{enumerate}
+\item Audit training data for representation; rebalance or reweight.
+\item Remove proxy features for protected attributes.
+\item Measure fairness metrics (equal opportunity) before deployment.
+\item Keep a human in the loop for final decisions; regular bias audits.
+\end{enumerate}
+(Other examples: Facebook data leaks $\to$ API access limits, consent, audits; government surveillance $\to$ legal oversight, data minimisation.)
+
+\subsection{Assignment (slide 84)}
+\Q{4.12}{Write a short note on a Big Data failure caused by poor governance or ethics. [5]}
+\textbf{Cambridge Analytica (2018).}
+\begin{itemize}
+\item A personality-quiz app collected data of $\sim$270{,}000 users \emph{and their friends} via Facebook's API -- about 87 million profiles.
+\item The data was passed to Cambridge Analytica without consent and used for targeted political advertising.
+\item \textbf{Governance failures:} over-permissive API, no check on third-party use, no meaningful consent.
+\item \textbf{Consequences:} \$5 billion FTC fine for Facebook, public loss of trust, firm shut down, push for GDPR-style regulation.
+\item \textbf{Lesson:} consent, purpose limitation, access control and audits are essential.
+\end{itemize}
+Other cases: \textbf{Target} predicting a teen's pregnancy from purchases before her family knew; \textbf{Clearview AI} scraping billions of facial images without consent.
+
+%=====================================================================
+\section{Questions raised inside the technical lectures}
+
+\Q{5.1}{(Slide 87) What is MapReduce, and what are its components in Hadoop 1.0?}
+MapReduce is the \textbf{execution engine} of Hadoop: a programming model where the user writes a \texttt{map} and a \texttt{reduce} function and the framework handles parallelism. Components:
+\textbf{JobTracker} (master: accepts job, splits into tasks, schedules on slaves, monitors) and \textbf{TaskTracker} (each slave: runs tasks on local data, reports progress). Master = JobTracker + NameNode; slaves = TaskTracker + DataNode.
+
+\Q{5.2}{(Slide 91) List the execution steps of a MapReduce 1.0 job.}
+(1) Client submits job to JobTracker. (2) JobTracker asks NameNode for data location. (3) JobTracker assigns tasks to TaskTrackers holding the data. (4) Results stored on DataNodes; NameNode informed. (5) TaskTrackers report completion to JobTracker. (6) JobTracker informs client. (7) Client reads result via NameNode.
+
+\Q{5.3}{(Slide 112) Write MapReduce functions for word count and trace ``see bob run / see spot throw''.}
+\begin{lstlisting}
+map(key, value):            // key = doc name, value = text
+    for each word w in value: emit(w, 1)
+reduce(key, values):        // key = word, values = counts
+    result = 0
+    for each v in values: result += v
+    emit(key, result)
+\end{lstlisting}
+Map: (see,1) (bob,1) (run,1) (see,1) (spot,1) (throw,1). Shuffle: see$\to$[1,1], others$\to$[1]. Reduce: \textbf{bob 1, run 1, see 2, spot 1, throw 1}.
+
+\Q{5.4}{(Slides 117--121) Give MapReduce designs for distributed grep, URL access count, reverse web-link graph, inverted index.}
+\begin{center}
+\begin{tabular}{lll}\toprule
+Problem & Map & Reduce\\\midrule
+Grep & emit line if it matches & identity\\
+URL count & (URL, 1) & (URL, sum)\\
+Reverse link graph & (target, source) & (target, list(source))\\
+Inverted index & (word, docID) & (word, sorted list(docID))\\\bottomrule
+\end{tabular}
+\end{center}
+
+\Q{5.5}{(Slide 148) Why is HDFS bad with lots of small files, and what is the solution?}
+NameNode keeps metadata for every file/block in memory; millions of small files exhaust it and create many map tasks. \textbf{Solutions:} merge/concatenate files, Sequence files, HBase/Hive, \texttt{CombineFileInputFormat}.
+
+\Q{5.6}{(Slides 153--158) State the CAP theorem. Why is each property important? What does it imply for cloud systems?}
+In a distributed system at most two of \textbf{Consistency}, \textbf{Availability}, \textbf{Partition tolerance} can be guaranteed (Brewer; proved by Gilbert \& Lynch).
+\begin{itemize}
+\item Availability: 500 ms delay $\Rightarrow$ 20\% revenue drop; each ms costs Amazon \$6 M/yr.
+\item Consistency: bank balance or flight seat must look the same from every device.
+\item Partition tolerance: router outages, cut cables, DNS failures happen.
+\end{itemize}
+\textbf{Implication:} partitions are unavoidable, so choose \textbf{C or A}: Cassandra (AP, eventual), RDBMS/HBase (CP, strong).
+
+\Q{5.7}{(Slide 156) How does IRCTC handle Tatkal booking with respect to CAP?}
+Load balancer + virtual queue; \textbf{search} served by read replicas (availability), \textbf{booking} by the main DB (consistency); seat clash handled with a \textbf{pessimistic lock} held for milliseconds, not until payment; Kafka-like queue to payment.
+
+\Q{5.8}{(Slides 161--167) How does Netflix apply CAP?}
+Viewing history written to Cassandra with LOCAL\_QUORUM -- stays available during partitions, syncs later. Recommendations via Kafka + async ML -- availability over freshness. Resilience: Chaos Monkey, Chaos Kong, Hystrix circuit breaker, Ribbon/Eureka load balancing and discovery.
+
+\Q{5.9}{(Slide 186) Cassandra offers eventual consistency -- are there other weak consistency models?}
+Yes: \textbf{causal} (causally related writes seen in order), \textbf{read-your-writes} (a client always sees its own writes), \textbf{session}, \textbf{monotonic reads} (never see older data after newer), \textbf{FIFO/PRAM}. Strong models: linearizability, sequential consistency.
+
+\Q{5.10}{(Slide 179) What is QUORUM consistency, and why does it work?}
+A quorum is a majority ($>N/2$) of replicas. Any two quorums intersect, so a read quorum contains at least one replica with the latest write. Conditions: $W+R>N$ and $W>N/2$. Example $N=5$: $W=R=3$ is strongly consistent and faster than ALL.
+
+\Q{5.11}{(Slide 266) Why is column-oriented storage useful?}
+Range queries on one column are fast without reading whole rows -- e.g.\ ``blog IDs updated in the last month'' reads only \texttt{last\_updated} and \texttt{blog\_id}. Also better compression.
+
+\Q{5.12}{(Slide 270) How does Cassandra decide which server(s) store a key?}
+The \textbf{partitioner} hashes the key onto a ring ($2^m$ positions); the \textbf{first node clockwise} is the primary replica and the next nodes hold backups. The client contacts any node, which acts as \textbf{coordinator}. No finger tables or routing; one ring per DC.
+
+\Q{5.13}{(Slide 227) Isn't MapReduce good enough? Why Spark?}
+MapReduce writes intermediate results to disk for fault tolerance, which is slow for \textbf{iterative} (ML) and \textbf{interactive} jobs and lacks data sharing. Spark keeps data in memory as \textbf{RDDs}, up to 100$\times$ faster, with rich APIs.
+
+\Q{5.14}{(Slide 233) How do RDDs achieve fault recovery?}
+Through \textbf{lineage}: Spark logs the coarse-grained transformations that built each RDD; a lost partition is recomputed from its parents. No cost if no failure (no replication needed).
+
+\Q{5.15}{(Slides 198--209) Explain the Kafka data model and architecture; queue vs publish--subscribe.}
+Messages grouped into \textbf{topics}; topics split into \textbf{partitions} (ordered commit logs with offsets, unit of parallelism); \textbf{producers} write, \textbf{consumers} (in groups) read; \textbf{brokers} store and serve; partitions replicated with leader/followers; ZooKeeper coordinates. Guarantees: order within a partition; replication factor $N$ tolerates $N-1$ failures.\\
+\textbf{Queue:} each message to one consumer (one group). \textbf{Pub--sub:} each message to every subscriber (each in its own group).
+
+\newpage
+\section{Exam-Ready Definitions}
+Write these as 3--5 line answers: definition sentence, key points, one example.
+\input{glossary}
+\newpage
+\end{document}

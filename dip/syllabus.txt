@@ -1,0 +1,28 @@
+Digital Image Processing (DIP) - Syllabus Topics
+================================================
+
+1. Image fundamentals (all)
+2. Entire image processing workflow
+3. Spatial domain processing
+4. Frequency domain processing
+5. Wavelet domain processing
+6. Concept of multiresolution
+7. Mask processing
+8. Convolution
+9. Spatial filters (all) with different types of noise
+10. Image restoration
+11. Intensity-based preprocessing
+12. Histogram and histogram processing
+13. Segmentation with derivative-based edge detectors
+    a. First-order derivative
+    b. Second-order derivative
+    c. Laplacian operator
+    d. LoG (Laplacian of Gaussian) operator
+    e. Basics of the Canny edge detector
+14. Clustering for segmentation
+    a. K-means clustering
+    b. Fuzzy clustering
+15. Features and feature representation
+16. Classification and pattern recognition concepts
+17. Bayesian approach to classification
+18. Supervised and unsupervised learning
