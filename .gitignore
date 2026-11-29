@@ -6,3 +6,7 @@
 .DS_Store
 *.fls
 *.fdb_latexmk
+
+# LaTeX sources: kept locally, never committed
+/text/
+*.tex
