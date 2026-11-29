@@ -15,3 +15,8 @@ Each subject has two folders: `slides/` (class slides) and `notes/` (my notes, s
   - `bda_notes.pdf`: full study notes with figures and exam-ready definitions
   - `bda_slide_questions.pdf`: every question from the slides answered in exam format
   - `topics.md`: topic index of the slides
+
+## Software Engineering — [SE/](SE/)
+- **class slides/**: planning, effort estimation (handwritten), scheduling, design, testing
+- **notes/**
+  - `se_notes.pdf`: exam-style notes for all modules, with worked numericals and a formula revision sheet
