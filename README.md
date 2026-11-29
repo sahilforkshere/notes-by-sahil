@@ -19,4 +19,4 @@ Each subject has two folders: `slides/` (class slides) and `notes/` (my notes, s
 ## Software Engineering — [SE/](SE/)
 - **class slides/**: planning, effort estimation (handwritten), scheduling, design, testing
 - **notes/**
-  - `se_notes.pdf`: exam-style notes for all modules, with worked numericals and a formula revision sheet
+  - `se_major_notes.pdf`: exam-style notes for all modules, with worked numericals and a formula revision sheet
